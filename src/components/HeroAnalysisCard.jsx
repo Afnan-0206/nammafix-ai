@@ -101,7 +101,7 @@ export default function HeroAnalysisCard() {
           </span>
         </div>
         <span className="text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded">
-          BBMP LIVE DISPATCH
+          ILLUSTRATIVE SAMPLE ONLY
         </span>
       </div>
 
@@ -131,7 +131,7 @@ export default function HeroAnalysisCard() {
             />
           </div>
           <p className="mt-1.5 font-mono text-[11px] text-slate-600">
-            Official Resolution SLA: <strong className="text-slate-900">{sample.sla}</strong>
+            Prototype target example: <strong className="text-slate-900">{sample.sla}</strong>
           </p>
         </div>
 

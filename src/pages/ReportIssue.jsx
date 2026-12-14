@@ -4,17 +4,16 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { civicVisual } from '../data/initialIssues'
-import { analyzeIssueWithGemini } from '../services/geminiService'
-import { categories, findPossibleDuplicates } from '../utils/issues'
+import { categories } from '../utils/issues'
+import { api, issueForm } from '../services/api'
 import { useToast } from '../components/Toast'
 
 /* ─── Official Analysis Messages ─── */
 const ANALYSIS_MESSAGES = [
-  'Verifying GPS coordinates & BBMP ward jurisdiction…',
-  'Executing computer vision defect severity analysis…',
-  'Calculating statutory urgency score & SLA timeframe…',
-  'Routing grievance docket to responsible BBMP / BWSSB division…',
+  'Validating your report fields…',
+  'Storing attached evidence…',
+  'Running transparent assisted triage rules…',
+  'Saving your report and audit event…',
 ]
 
 function GovSpinner() {
@@ -57,7 +56,7 @@ function AnalysingPhase() {
         </div>
       </div>
       <p className="font-display text-base font-bold text-slate-900">
-        BBMP Autonomous Triage Engine Processing…
+        Saving your complaint…
       </p>
       <p className="font-mono text-xs text-slate-600 min-h-[1.5em]">
         {ANALYSIS_MESSAGES[msgIndex]}
@@ -137,22 +136,22 @@ function PhotoScanReticle({ imageSrc, onClear }) {
       <div className="absolute top-8 left-12 right-12 bottom-12 border-2 border-emerald-500 border-dashed rounded-lg pointer-events-none flex flex-col justify-between p-2">
         <div className="flex justify-between items-start">
           <span className="bg-slate-900/90 border border-emerald-500 text-emerald-400 font-mono text-[10px] px-1.5 py-0.5 rounded font-bold">
-            DEFECT REGION: DETECTED (97.8% CONF)
+            EVIDENCE PHOTO PREVIEW
           </span>
           <span className="bg-slate-900/90 border border-slate-700 text-slate-300 font-mono text-[10px] px-1.5 py-0.5 rounded">
-            EST. AREA: 1.4 m²
+            IMAGE CONTENTS NOT ANALYZED
           </span>
         </div>
         <div className="flex justify-between items-end text-[10px] font-mono text-amber-400 bg-slate-900/90 px-2 py-0.5 rounded border border-slate-700">
-          <span>SURFACE VOID: POTHOLE CRATER</span>
-          <span>DEPTH INDEX: 7.8 CM</span>
+          <span>Photo is stored as submitted</span>
+          <span>Visual model only</span>
         </div>
       </div>
 
       {/* Top Controls */}
       <div className="absolute top-2 left-2 z-10 bg-slate-900/90 border border-slate-700 text-white px-2 py-1 rounded text-[10px] font-mono flex items-center gap-1.5">
         <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
-        BBMP CV MODEL v4.2 &bull; TELEMETRY ACTIVE
+        LOCAL PREVIEW ONLY
       </div>
 
       <button
@@ -187,7 +186,7 @@ function CinematicResult({ result, onConfirm, onEdit }) {
 
   const handleConfirm = () => {
     onConfirm()
-    navigate('/dashboard')
+    navigate('/my-reports')
   }
 
   return (
@@ -198,7 +197,7 @@ function CinematicResult({ result, onConfirm, onEdit }) {
           <div className="flex items-center gap-2">
             <ShieldCheck size={18} className="text-amber-400" />
             <span className="font-mono text-xs font-bold tracking-wider text-amber-300">
-              GRIEVANCE ACKNOWLEDGEMENT RECEIPT
+            REPORT SUBMISSION RECEIPT
             </span>
           </div>
           <p className="font-mono text-sm font-bold mt-1">Docket ID: {result.id}</p>
@@ -217,7 +216,7 @@ function CinematicResult({ result, onConfirm, onEdit }) {
         <div className={`p-4 rounded-lg bg-slate-50 border border-slate-200 transition-all ${blockVisible[0] ? 'opacity-100' : 'opacity-0'}`}>
           <div className="flex items-center justify-between mb-3">
             <span className="font-mono text-xs font-bold uppercase text-slate-600">
-              Municipal Urgency Index
+              Assisted triage priority
             </span>
             <span className={`text-xs font-mono font-bold px-2.5 py-0.5 rounded border ${severityBadgeColor}`}>
               {severityLabel}
@@ -227,10 +226,10 @@ function CinematicResult({ result, onConfirm, onEdit }) {
             <UrgencyGauge score={score} color={gaugeColor} />
             <div>
               <p className="text-xs text-slate-600 leading-relaxed font-sans">
-                Computed via BBMP neural defect classifier based on road transit volume, pedestrian footfall, and safety hazards.
+                A transparent server-side rules assessment based on report text and safety keywords. An officer can review this recommendation.
               </p>
               <p className="font-mono text-xs text-slate-900 font-bold mt-2">
-                Statutory SLA: {result.ai?.estimatedResolutionTime || 'Within 48 Hours'}
+                Prototype target: {result.targetResolutionAt ? new Date(result.targetResolutionAt).toLocaleString() : 'Assigned by category'}
               </p>
             </div>
           </div>
@@ -239,22 +238,22 @@ function CinematicResult({ result, onConfirm, onEdit }) {
         {/* Assigned Department */}
         <div className={`p-4 rounded-lg bg-slate-50 border border-slate-200 transition-all ${blockVisible[1] ? 'opacity-100' : 'opacity-0'}`}>
           <span className="font-mono text-[10px] font-bold uppercase text-slate-500 block mb-1">
-            Assigned Municipal Division
+            Recommended department
           </span>
           <p className="font-display text-base font-bold text-govblue">{result.department}</p>
           <p className="text-xs text-slate-600 mt-1">
             Defect: <strong className="text-slate-800">{result.category}</strong>
           </p>
-          <ConfidenceBar label="AI Routing Confidence" pct={96} />
+          <p className="mt-2 text-xs text-slate-600">{result.triage?.explanation || 'Recommendation is subject to officer review.'}</p>
         </div>
 
         {/* Action Plan */}
         <div className={`p-4 rounded-lg bg-slate-50 border border-slate-200 transition-all ${blockVisible[2] ? 'opacity-100' : 'opacity-0'}`}>
           <span className="font-mono text-[10px] font-bold uppercase text-slate-500 block mb-2">
-            Automated BBMP Standard Action Protocol
+            Triage summary
           </span>
           <div className="space-y-2 text-xs text-slate-700">
-            {result.ai?.actionPlan?.map((action, i) => (
+            {(result.triage?.summary ? [result.triage.summary] : []).map((action, i) => (
               <div key={i} className="flex items-start gap-2">
                 <span className="font-mono text-govblue font-bold">0{i + 1}.</span>
                 <span>{action}</span>
@@ -265,11 +264,8 @@ function CinematicResult({ result, onConfirm, onEdit }) {
 
         {/* Action Buttons */}
         <div className="flex gap-3 pt-4 border-t border-slate-200">
-          <button onClick={onEdit} className="btn-secondary flex-1 text-xs font-bold">
-            <ArrowLeft size={14} /> Edit Information
-          </button>
           <button onClick={handleConfirm} className="btn-saffron flex-1 text-xs font-bold">
-            Confirm &amp; Register Docket <ArrowRight size={14} />
+            Report saved · View My Reports <ArrowRight size={14} />
           </button>
         </div>
       </div>
@@ -287,9 +283,12 @@ export default function ReportIssue({ onCreate, issues }) {
   const [loading, setLoading] = useState(false)
   const [analysing, setAnalysing] = useState(false)
   const [result, setResult] = useState(null)
+  const [preview, setPreview] = useState(null)
   const [error, setError] = useState('')
   const [locationState, setLocationState] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
+  const [imageFile, setImageFile] = useState(null)
+  const [coordinates, setCoordinates] = useState(null)
 
   const [form, setForm] = useState({
     title: '',
@@ -301,6 +300,7 @@ export default function ReportIssue({ onCreate, issues }) {
   })
 
   const update = (k, v) => {
+    if (k === 'location' && !String(v).includes('(GPS Verified)')) setCoordinates(null)
     setForm(p => ({ ...p, [k]: v }))
     setFieldErrors(p => ({ ...p, [k]: '' }))
   }
@@ -314,6 +314,7 @@ export default function ReportIssue({ onCreate, issues }) {
     }
     const reader = new FileReader()
     reader.onload = (ev) => update('image', ev.target.result)
+    setImageFile(file)
     reader.readAsDataURL(file)
   }
 
@@ -326,6 +327,7 @@ export default function ReportIssue({ onCreate, issues }) {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const { latitude, longitude } = pos.coords
+        setCoordinates({ latitude, longitude })
         update('location', `${latitude.toFixed(5)}° N, ${longitude.toFixed(5)}° E (GPS Verified)`)
         setLocationState('Satellite GPS coordinates locked.')
       },
@@ -347,43 +349,38 @@ export default function ReportIssue({ onCreate, issues }) {
     setStep(1)
   }
 
-  const submit = async () => {
+  const prepare = async () => {
     setLoading(true)
     setAnalysing(true)
     setError('')
 
     try {
-      const duplicates = findPossibleDuplicates(form, issues || [])
-      const aiData = await analyzeIssueWithGemini(form)
+      const payload = await api('/issues/preview', { method: 'POST', body: JSON.stringify({ title: form.title, description: form.description, category: form.category || undefined, location: form.location, ward: form.area || undefined, latitude: coordinates?.latitude, longitude: coordinates?.longitude, hasImage: Boolean(imageFile) }) })
+      setPreview(payload)
+      setAnalysing(false)
+      setLoading(false)
+    } catch (err) {
+      setAnalysing(false)
+      setLoading(false)
+      setError(err.message || 'Unable to prepare report preview.')
+    }
+  }
 
-      const id = `BBMP-GRV-2026-${Math.floor(1000 + Math.random() * 9000)}`
-      const complete = {
-        id,
-        title: form.title,
-        description: form.description,
-        location: form.location,
-        area: form.area || 'Bengaluru Central',
-        category: form.category || aiData.category || 'General Civil Maintenance',
-        severity: aiData.urgencyScore >= 80 ? 'Critical' : aiData.urgencyScore >= 60 ? 'High' : 'Medium',
-        urgencyScore: aiData.urgencyScore || 75,
-        department: aiData.department || 'BBMP Engineering Division',
-        image: form.image || civicVisual(form.category || 'road'),
-        createdAt: new Date().toISOString(),
-        status: 'Reported',
-        verifications: 1,
-        userVerifications: 1,
-        source: 'Citizen Public Portal',
-        possibleDuplicates: duplicates.map(d => ({ id: d.id, title: d.title })),
-        ai: aiData,
-      }
-
+  const submit = async () => {
+    setLoading(true)
+    setAnalysing(true)
+    setError('')
+    try {
+      const payload = await api('/issues', { method: 'POST', body: issueForm({ ...form, latitude: coordinates?.latitude, longitude: coordinates?.longitude, ward: form.area }, imageFile) })
+      const saved = payload.issue
+      const complete = { ...saved, id: saved.issueId, location: saved.location?.address || form.location, area: saved.ward || form.area, image: saved.images?.[0]?.url, urgencyScore: saved.priorityScore, possibleDuplicates: payload.possibleDuplicates, ai: { estimatedResolutionTime: saved.targetResolutionAt ? new Date(saved.targetResolutionAt).toLocaleString() : '', actionPlan: saved.triage?.summary ? [saved.triage.summary] : [] } }
       setResult(complete)
       setAnalysing(false)
       setLoading(false)
     } catch (err) {
       setAnalysing(false)
       setLoading(false)
-      setError('AI Triage failed. Please try again or submit directly.')
+      setError(err.message || 'Unable to submit report. Please try again.')
     }
   }
 
@@ -395,11 +392,16 @@ export default function ReportIssue({ onCreate, issues }) {
           onEdit={() => { setResult(null); setStep(0) }}
           onConfirm={() => {
             onCreate(result)
-            showToast({ type: 'success', title: 'Grievance Registered', body: `Docket ${result.id} successfully recorded.` })
+            showToast({ type: 'success', title: 'Report saved', body: `Reference ${result.id} is now in My Reports.` })
           }}
         />
       </main>
     )
+  }
+
+  if (preview) {
+    const triage = preview.triage
+    return <main className="shell max-w-2xl py-12"><section className="panel p-6 sm:p-8"><p className="font-mono text-xs uppercase font-bold text-civic">Review before submission</p><h1 className="heading mt-2 text-2xl font-black">Report preview</h1><p className="mt-2 text-sm text-slate-600">Nothing has been saved yet. Similar active reports are listed below; you can still submit this report or cancel.</p><div className="mt-5 rounded-lg bg-slate-50 p-4"><p className="font-mono text-xs font-bold text-slate-500">ASSISTED TRIAGE SUGGESTION</p><p className="mt-2 text-sm"><b>Category:</b> {triage.category}</p><p className="mt-1 text-sm"><b>Department:</b> {triage.department}</p><p className="mt-1 text-sm"><b>Priority:</b> {triage.severity} · {triage.priorityScore}/100</p><p className="mt-2 text-xs text-slate-600">{triage.triage.explanation}</p><p className="mt-2 text-xs text-slate-500">Prototype target: {new Date(triage.targetResolutionAt).toLocaleString()}</p>{form.image&&<img className="mt-3 max-h-48 rounded object-cover" src={form.image} alt="Your report evidence preview"/>}</div>{preview.possibleDuplicates.length>0?<div className="mt-5 rounded-lg border border-amber-300 bg-amber-50 p-4"><h2 className="font-bold text-amber-950">Similar active reports found</h2><p className="mt-1 text-xs text-amber-900">These reports may describe the same issue. This suggestion does not block submission or merge records.</p><div className="mt-3 space-y-2">{preview.possibleDuplicates.map(item=><div key={item._id} className="rounded border border-amber-200 bg-white p-3"><p className="font-mono text-xs font-bold text-civic">{item.issueId} · {item.status}</p><p className="mt-1 text-sm font-semibold">{item.title}</p><p className="mt-1 text-xs text-slate-600">{item.location?.address} · {item.ward||'Ward unspecified'}</p></div>)}</div></div>:<p className="mt-4 rounded bg-emerald-50 p-3 text-sm text-emerald-900">No similar active reports were found by the current rules.</p>}{error&&<p role="alert" className="mt-4 rounded bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}<div className="mt-6 flex flex-wrap justify-between gap-3 border-t pt-4"><button onClick={()=>{setPreview(null);setStep(0)}} className="btn-secondary">Edit report</button><button onClick={()=>{setPreview(null);navigate('/dashboard')}} className="btn-secondary">Cancel submission</button><button disabled={loading} onClick={submit} className="btn-primary">{loading?'Submitting…':'Submit this report'}</button></div></section></main>
   }
 
   if (analysing) {
@@ -418,7 +420,7 @@ export default function ReportIssue({ onCreate, issues }) {
       <div className="mb-8 pb-6 border-b border-slate-200">
         <div className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-1 font-mono text-xs font-bold text-slate-800 shadow-sm mb-3">
           <Building2 size={14} className="text-govblue" />
-          GOVERNMENT OF KARNATAKA &bull; BRUHAT BENGALURU MAHANAGARA PALIKE
+          NAMMAFIX AI &bull; ACADEMIC PROTOTYPE
         </div>
         <h1 className="heading text-3xl sm:text-4xl text-slate-900 font-black">
           Public Grievance Redressal Intake
@@ -427,7 +429,7 @@ export default function ReportIssue({ onCreate, issues }) {
           ಸಾರ್ವಜನಿಕ ನಾಗರಿಕ ದೂರು ಸಲ್ಲಿಕೆ ಮತ್ತು ಸ್ವಯಂಚಾಲಿತ ಎಐ ವಿಶ್ಲೇಷಣೆ
         </p>
         <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-          File civic grievances regarding road damage, open drains, water leakage, or public safety issues. Your report generates a formal tracking docket with automated departmental routing and statutory SLA tracking.
+          Submit a civic issue with a location and optional photo. The prototype stores your report and creates a trackable reference. Suggested departments and target dates are not official commitments.
         </p>
       </div>
 
@@ -534,7 +536,7 @@ export default function ReportIssue({ onCreate, issues }) {
                 onChange={(e) => update('category', e.target.value)}
                 className="input"
               >
-                <option value="">Let BBMP AI automatically classify</option>
+                <option value="">Let assisted triage suggest a category</option>
                 {categories.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
@@ -545,7 +547,7 @@ export default function ReportIssue({ onCreate, issues }) {
                 Attach Photographic Evidence <span className="text-slate-400 font-normal">(AI Computer Vision Enabled)</span>
               </label>
               {form.image ? (
-                <PhotoScanReticle imageSrc={form.image} onClear={() => update('image', '')} />
+                <PhotoScanReticle imageSrc={form.image} onClear={() => { setImageFile(null); update('image', '') }} />
               ) : (
                 <button
                   type="button"
@@ -557,11 +559,11 @@ export default function ReportIssue({ onCreate, issues }) {
                     Click to upload ground photograph
                   </span>
                   <span className="text-[11px] text-slate-500 mt-0.5">
-                    Supports JPG, PNG up to 5MB. AI scans image pixels for damage severity &amp; crater dimensions.
+                    JPG, PNG, or WebP up to 5 MB. Photos are stored as submitted; this prototype does not analyze image contents.
                   </span>
                 </button>
               )}
-              <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={pickImage} />
+              <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={pickImage} />
             </div>
 
             <div className="pt-4 border-t border-slate-200 flex justify-end">
@@ -630,11 +632,11 @@ export default function ReportIssue({ onCreate, issues }) {
 
               <button
                 type="button"
-                onClick={submit}
+                onClick={prepare}
                 disabled={loading}
                 className="btn-primary text-xs font-bold !py-3 !px-6"
               >
-                {loading ? 'Submitting to BBMP…' : 'Submit & Generate Official Docket'}
+                {loading ? 'Checking similar reports…' : 'Review and check similar reports'}
               </button>
             </div>
           </div>

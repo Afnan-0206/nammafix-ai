@@ -369,7 +369,7 @@ export default function ThreeMachineryViewer() {
                 Subsystem Diagnostic Selector
               </span>
               <span className="font-mono text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                100% Real Field Data
+                Illustrative model
               </span>
             </div>
 
@@ -413,7 +413,7 @@ export default function ThreeMachineryViewer() {
                 />
                 <div className="absolute top-2 left-2 bg-slate-900/90 text-white font-mono text-[10px] font-bold px-2 py-0.5 rounded border border-slate-700 flex items-center gap-1.5 shadow">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  AUTHENTIC BENGALURU FIELD PHOTO
+                  DEMONSTRATION IMAGE
                 </div>
                 <div className="absolute bottom-2 right-2 bg-slate-900/85 text-amber-300 font-mono text-[10px] font-bold px-2 py-0.5 rounded border border-slate-700 shadow">
                   {activePart.unitBadge}
@@ -427,7 +427,7 @@ export default function ThreeMachineryViewer() {
                     {activePart.name}
                   </h4>
                   <span className="text-[10px] font-mono font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 px-2 py-0.5 rounded shrink-0">
-                    BBMP Certified
+                    Sample model
                   </span>
                 </div>
                 <p className="font-kannada text-xs font-semibold text-amber-700">
@@ -461,9 +461,9 @@ export default function ThreeMachineryViewer() {
 
           {/* Footer Fleet Status */}
           <div className="mt-3 pt-2.5 border-t border-slate-200 flex items-center justify-between text-[11px] font-mono text-slate-500">
-            <span>BBMP FLEET ID: KA-01-GA-3456</span>
-            <span className="text-emerald-700 font-bold flex items-center gap-1">
-              <CheckCircle2 size={12} className="text-emerald-600" /> STATUS: FIELD OPERATIONAL
+            <span>Academic concept model</span>
+            <span className="text-slate-600 font-bold flex items-center gap-1">
+              <CheckCircle2 size={12} className="text-slate-500" /> Not connected to a real fleet
             </span>
           </div>
         </div>

@@ -12,25 +12,25 @@ const features = [
     icon: Camera,
     title: 'Visual Evidence Intake',
     kannada: 'ಛಾಯಾಚಿತ್ರ ಸಾಕ್ಷ್ಯ ಸಲ್ಲಿಕೆ',
-    copy: 'Upload high-resolution geotagged photographs. Computer vision extracts defect severity, GPS coordinates, and ward jurisdiction.',
+    copy: 'Attach JPG, PNG, or WebP evidence and optionally share your location. Photos are stored with your complaint.',
   },
   {
     icon: Bot,
-    title: 'Autonomous AI Triage',
+    title: 'Assisted triage',
     kannada: 'ಸ್ವಯಂಚಾಲಿತ ಎಐ ವರ್ಗೀಕರಣ',
-    copy: 'Deterministic neural triage assigns severity scores (0-100) and routes grievances directly to BBMP, BWSSB, or BESCOM.',
+    copy: 'Transparent server-side rules suggest a category, department, and priority for an officer to review.',
   },
   {
     icon: Users,
-    title: 'Citizen Community Verification',
+    title: 'Complaint tracking',
     kannada: 'ಸಾರ್ವಜನಿಕ ಪರಿಶೀಲನೆ',
-    copy: 'Neighbours and commuters confirm active ground hazards with one click, elevating urgent community priorities to ward engineers.',
+    copy: 'Citizens can review the status and resolution history of reports they submitted.',
   },
   {
     icon: ShieldCheck,
-    title: 'Statutory SLA Enforcement',
+    title: 'Prototype target tracking',
     kannada: 'ಕಡ್ಡಾಯ ಸೇವಾ ಮಟ್ಟದ ಭರವಸೆ',
-    copy: 'Mandatory resolution timeframes (24h to 72h) backed by official BBMP citizen charters and public executive audit trails.',
+    copy: 'Category-based target dates help demonstrate overdue tracking. These are prototype targets, not government service guarantees.',
   },
 ]
 
@@ -40,35 +40,35 @@ const steps = [
     title: 'Citizen Files Grievance',
     kannada: 'ದೂರು ಸಲ್ಲಿಕೆ',
     copy: 'Submit location & photos in under 45 seconds via public mobile or web portal.',
-    sla: 'Instant Docket Generated',
+    sla: 'Reference saved to account',
   },
   {
     step: '02',
-    title: 'Automated AI Triage',
+    title: 'Assisted triage',
     kannada: 'ಎಐ ವಿಶ್ಲೇಷಣೆ',
-    copy: 'AI computes urgency index and assigns responsible BBMP engineering division.',
-    sla: '< 2.0 Seconds',
+    copy: 'Rules suggest urgency and a department; a human officer can review the recommendation.',
+    sla: 'Officer review required',
   },
   {
     step: '03',
-    title: 'AEE Ward Inspection',
+    title: 'Officer review',
     kannada: 'ಸ್ಥಳ ಪರಿಶೀಲನೆ',
-    copy: 'Assistant Executive Engineer verifies site safety and issues contractor work order.',
-    sla: 'Within 12 Hours',
+    copy: 'An assigned officer can record inspection notes and progress updates in the prototype.',
+    sla: 'When assigned',
   },
   {
     step: '04',
     title: 'On-Ground Roadwork',
     kannada: 'ಕಾಮಗಾರಿ ಅನುಷ್ಠಾನ',
-    copy: 'Contractor deploys asphalt pavers, desilting machinery, or electrical repair crew.',
-    sla: 'Within 24–48 Hours',
+    copy: 'Officers can submit a resolution description and photo for citizen confirmation.',
+    sla: 'Evidence required',
   },
   {
     step: '05',
     title: 'Citizen Sign-off & Audit',
     kannada: 'ಸಾರ್ವಜನಿಕ ಧೃಡೀಕರಣ',
-    copy: 'Before/after photos verified by citizen reporters before grievance closure is logged.',
-    sla: 'Public Audit Certified',
+    copy: 'Citizens can confirm a resolution or request reopening with an explanation.',
+    sla: 'Recorded in history',
   },
 ]
 
@@ -99,8 +99,8 @@ function FeatureCard3D({ feature }) {
         </p>
       </div>
       <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-mono text-slate-500 layer-z-1">
-        <span>BBMP e-Gov Benchmark</span>
-        <span className="text-emerald-700 font-bold">Standard 100%</span>
+        <span>Prototype capability</span>
+        <span className="text-emerald-700 font-bold">Academic demo</span>
       </div>
     </div>
   )
@@ -123,7 +123,7 @@ function StepCard3D({ item }) {
             {item.step}
           </span>
           <span className="text-[10px] font-mono font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">
-            SLA MILESTONE
+            PROTOTYPE STAGE
           </span>
         </div>
         <h3 className="font-display text-sm font-bold text-slate-900 layer-z-1">
@@ -147,18 +147,18 @@ function StepCard3D({ item }) {
 export default function Home({ issues = [] }) {
   return (
     <main className="bg-slate-50 text-slate-900">
-      {/* Official Government Live Ticker Strip */}
+      {/* Demonstration activity panel */}
       <section className="bg-white border-b border-slate-200 py-2.5 px-4 sm:px-8">
         <div className="shell flex flex-col md:flex-row md:items-center gap-3 justify-between">
           <div className="flex items-center gap-2 shrink-0">
             <span className="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-600 animate-pulse" />
             <span className="font-mono text-xs font-bold uppercase tracking-wider text-slate-900">
-              BBMP Live Grievance Dispatch Feed:
+              Demonstration complaint feed:
             </span>
           </div>
           <div className="overflow-hidden whitespace-nowrap text-xs font-mono text-slate-700">
             <span className="inline-block animate-float">
-              [Ward 84 Whitefield] Rapid asphalt road patch completed (09:42 AM) &bull; [Ward 150 Bellandur] Drainage culvert desilting certified (10:15 AM) &bull; [Ward 174 HSR Layout] Junction high-mast light restored (11:05 AM) &bull; [Ward 94 Malleshwaram] Footpath slab replaced (11:30 AM)
+              Static sample records are shown for demonstration only. This prototype does not receive live BBMP reports or operational updates.
             </span>
           </div>
         </div>
@@ -170,11 +170,11 @@ export default function Home({ issues = [] }) {
           <div>
             <div className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-1 font-mono text-xs font-bold text-slate-800 shadow-sm mb-4">
               <Building2 size={14} className="text-govblue" />
-              GREATER BENGALURU AUTHORITY (GBA) &bull; 5 CITY CORPORATIONS
+              STUDENT BUILT ACADEMIC PROTOTYPE
             </div>
 
             <h1 className="heading text-3xl sm:text-5xl lg:text-6xl leading-tight font-extrabold text-slate-900">
-              Bengaluru Civic Grievance &amp; AI Redressal Portal
+              Bengaluru Civic Grievance Management Platform
             </h1>
 
             <p className="font-kannada text-base font-semibold text-slate-700 mt-2">
@@ -182,7 +182,7 @@ export default function Home({ issues = [] }) {
             </p>
 
             <p className="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-              Official public gateway for reporting road hazards, water fractures, garbage overflow, and public safety issues. Connected directly to Bengaluru's GIS infrastructure matrix, autonomous AI departmental triage, and statutory SLA enforcement.
+              A student-built civic grievance prototype for reporting road hazards, water leaks, waste overflow, and infrastructure problems. Reports submitted here are stored in the configured project database; this site is not connected to a government system.
             </p>
 
             {/* Official Call to Actions */}
@@ -195,22 +195,22 @@ export default function Home({ issues = [] }) {
               </Link>
             </div>
 
-            {/* Official BBMP KPI Badges */}
+            {/* Prototype summary badges */}
             <div className="mt-8 grid grid-cols-3 gap-3 border-t border-slate-200 pt-6">
               <div className="p-3 bg-white rounded-lg border border-slate-200 shadow-sm">
-                <span className="font-mono text-[10px] uppercase font-bold text-slate-500 block">Active Wards</span>
-                <span className="font-display text-2xl font-black text-slate-900 mt-0.5 block">198</span>
-                <span className="text-[10px] text-emerald-800 font-semibold">Citywide Coverage</span>
+                <span className="font-mono text-[10px] uppercase font-bold text-slate-500 block">Report storage</span>
+                <span className="font-display text-2xl font-black text-slate-900 mt-0.5 block">MongoDB</span>
+                <span className="text-[10px] text-slate-600 font-semibold">Configured project database</span>
               </div>
               <div className="p-3 bg-white rounded-lg border border-slate-200 shadow-sm">
-                <span className="font-mono text-[10px] uppercase font-bold text-slate-500 block">AI Triage Speed</span>
-                <span className="font-display text-2xl font-black text-govblue mt-0.5 block">&lt; 2.0s</span>
-                <span className="text-[10px] text-slate-600 font-medium">Instant Routing</span>
+                <span className="font-mono text-[10px] uppercase font-bold text-slate-500 block">Triage</span>
+                <span className="font-display text-xl font-black text-govblue mt-0.5 block">Rule based</span>
+                <span className="text-[10px] text-slate-600 font-medium">Human review required</span>
               </div>
               <div className="p-3 bg-white rounded-lg border border-slate-200 shadow-sm">
-                <span className="font-mono text-[10px] uppercase font-bold text-slate-500 block">SLA Compliance</span>
-                <span className="font-display text-2xl font-black text-emerald-700 mt-0.5 block">98.2%</span>
-                <span className="text-[10px] text-slate-600 font-medium">Statutory Standard</span>
+                <span className="font-mono text-[10px] uppercase font-bold text-slate-500 block">Prototype targets</span>
+                <span className="font-display text-xl font-black text-emerald-700 mt-0.5 block">24–72h</span>
+                <span className="text-[10px] text-slate-600 font-medium">Not official service timelines</span>
               </div>
             </div>
           </div>
@@ -227,57 +227,57 @@ export default function Home({ issues = [] }) {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-4">
           <div>
             <div className="flex items-center gap-2 font-mono text-xs font-bold text-govblue uppercase tracking-wider">
-              <Globe size={14} /> Official GBA &amp; BBMP Geospatial Infrastructure Matrix
+              <Globe size={14} /> Illustrative Bengaluru digital twin
             </div>
             <h2 className="heading text-2xl sm:text-3xl mt-1 text-slate-900">
-              Bengaluru Urban Infrastructure Matrix &bull; Live 3D Twin
+              Bengaluru digital twin &bull; Illustrative view
             </h2>
             <p className="text-sm text-slate-600 mt-1 max-w-3xl">
-              High-precision 3D geospatial infrastructure matrix across Greater Bengaluru. Interactive real-time 3D satellite stream, Namma Metro corridors, Rajakaluve stormwater drainage channels, lakes, BBMP arterial roads, and ward civic assets.
+              Interactive 3D visualization with illustrative geographic layers. It is not live GIS telemetry and does not display operational complaint data.
             </p>
           </div>
 
           <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-mono font-bold">
             <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-            BBMP GIS Realtime Online
+            Illustrative map layers
           </div>
         </div>
 
         <BengaluruDigitalTwin issues={issues} />
       </section>
 
-      {/* BBMP Integrated Command Center Showcase */}
+      {/* Prototype workflow showcase */}
       <section className="shell my-16">
         <div className="rounded-2xl border border-slate-300 bg-white overflow-hidden shadow-md">
           <div className="grid lg:grid-cols-2">
             <div className="p-8 lg:p-12 flex flex-col justify-center">
               <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-slate-100 text-slate-800 border border-slate-300 font-mono text-xs font-bold uppercase w-fit mb-3">
-                <ShieldCheck size={14} className="text-govblue" /> Smart Governance Infrastructure
+                <ShieldCheck size={14} className="text-govblue" /> Prototype Workflow
               </span>
               <h2 className="heading text-2xl sm:text-3xl text-slate-900 font-black leading-tight">
-                BBMP Smart City Integrated Command &amp; Control Centre
+                A civic workflow prototype
               </h2>
               <p className="font-kannada text-sm font-semibold text-slate-700 mt-1">
                 ಬೆಂಗಳೂರು ಮಹಾನಗರ ಸಮಗ್ರ ಕಮಾಂಡ್ ಮತ್ತು ಕಂಟ್ರೋಲ್ ಸೆಂಟರ್
               </p>
               <p className="mt-4 text-sm text-slate-600 leading-relaxed">
-                NammaFix AI connects citizen mobile reports directly to Bengaluru's central municipal command matrix. Assistant Executive Engineers, zonal supervisors, and on-ground contractors coordinate road repairs with photographic audit chains.
+                NammaFix stores citizen reports, supports role-based officer review, and records resolution evidence. It is not connected to a municipal command center or contractor network.
               </p>
 
               <div className="mt-6 grid grid-cols-2 gap-3 text-xs">
                 <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-                  <strong className="block text-slate-900 font-bold">RTI Act Compliant</strong>
-                  <span className="text-slate-500 text-[11px]">Sec 4(1)(b) public audit logs</span>
+                  <strong className="block text-slate-900 font-bold">Audit history</strong>
+                  <span className="text-slate-500 text-[11px]">Issue events are append-only by API</span>
                 </div>
                 <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-                  <strong className="block text-slate-900 font-bold">Helpline 1533 Direct</strong>
-                  <span className="text-slate-500 text-[11px]">Toll-free citizen voice integration</span>
+                  <strong className="block text-slate-900 font-bold">Role-based workflow</strong>
+                  <span className="text-slate-500 text-[11px]">Citizen, officer, and admin accounts</span>
                 </div>
               </div>
 
               <div className="mt-6">
                 <Link to="/authority" className="btn-primary text-xs font-bold">
-                  Access Municipal Command Console &rarr;
+                  Open officer workspace &rarr;
                 </Link>
               </div>
             </div>
@@ -285,7 +285,7 @@ export default function Home({ issues = [] }) {
             <div className="relative min-h-[300px] lg:min-h-[420px] bg-slate-100 border-t lg:border-t-0 lg:border-l border-slate-200">
               <img
                 src="/bbmp_command_center.jpg"
-                alt="BBMP Smart City Integrated Command & Control Center"
+                alt="Illustrative control room image for an academic prototype"
                 className="absolute inset-0 h-full w-full object-cover"
               />
             </div>
@@ -300,10 +300,10 @@ export default function Home({ issues = [] }) {
             <Wrench size={14} /> Municipal Engineering Technology
           </div>
           <h2 className="heading text-2xl sm:text-3xl mt-1 text-slate-900">
-            BBMP High-Velocity Road Maintenance Fleet
+            Illustrative civic machinery models
           </h2>
           <p className="text-sm text-slate-600 mt-1 max-w-2xl">
-            Interactive 3D model of modern automated equipment deployed across Bengaluru's municipal corporations. Inspect hydraulic patching systems and telemetry controllers.
+            Interactive 3D concept models for this academic prototype. They do not represent verified municipal equipment or fleet telemetry.
           </p>
         </div>
 
@@ -314,13 +314,13 @@ export default function Home({ issues = [] }) {
       <section className="shell my-16">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <span className="font-mono text-xs font-bold text-govblue uppercase tracking-wider">
-            Standard Operating Procedure
+            Prototype workflow
           </span>
           <h2 className="heading text-2xl sm:text-4xl text-slate-900 font-black mt-1">
             5-Stage Grievance Resolution Lifecycle
           </h2>
           <p className="text-sm text-slate-600 mt-2">
-            Every citizen report follows an automated statutory workflow with transparent milestone sign-offs.
+            Reports follow a prototype workflow with status history and evidence milestones.
           </p>
         </div>
 
@@ -335,13 +335,13 @@ export default function Home({ issues = [] }) {
       <section className="shell my-16">
         <div className="max-w-2xl mb-8">
           <span className="font-mono text-xs font-bold text-govblue uppercase tracking-wider">
-            Public Governance Architecture
+            Academic prototype features
           </span>
           <h2 className="heading text-2xl sm:text-3xl text-slate-900 font-black mt-1">
-            Engineered for 14 Million Citizens
+            Designed to demonstrate role-based workflows
           </h2>
           <p className="text-sm text-slate-600 mt-1">
-            Built to Indian Public Sector &amp; e-Governance digital service benchmarks.
+            Uses React, Express, MongoDB and Node.js with a civic-focused interface.
           </p>
         </div>
 
@@ -359,19 +359,19 @@ export default function Home({ issues = [] }) {
             <div className="relative min-h-[280px] lg:min-h-[380px] bg-slate-100 border-b lg:border-b-0 lg:border-r border-slate-200">
               <img
                 src="/bbmp_road_inspection.jpg"
-                alt="BBMP civil engineers inspecting road resurfacing in Bengaluru"
+                alt="Demonstration image used in an academic prototype"
                 className="absolute inset-0 h-full w-full object-cover"
               />
             </div>
             <div className="p-8 lg:p-10 flex flex-col justify-center">
               <span className="font-mono text-xs font-bold text-emerald-800 uppercase tracking-wider mb-2">
-                &bull; Certified Field Execution
+                &bull; Illustrative work scene
               </span>
               <h2 className="heading text-2xl sm:text-3xl text-slate-900 font-black leading-tight">
-                Rapid Road Surface Restoration Program
+                Example Road Repair Workflow
               </h2>
               <p className="mt-3 text-sm text-slate-600 leading-relaxed">
-                BBMP road engineering squads utilize modern asphalt compactors, sensor-based gradient analyzers, and rapid curing bituminous mixes. Citizens can inspect completion certificates directly on their complaint tracking page.
+                This illustrative scene represents a possible repair workflow. Equipment, procedures, and completion evidence shown here are not verified municipal operations.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Link to="/report" className="btn-primary text-xs font-bold">

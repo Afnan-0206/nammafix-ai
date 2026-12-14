@@ -119,13 +119,13 @@ export default function CivicHotspots() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-4 border-b border-slate-200 gap-4">
         <div>
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-govblue/10 border border-govblue/20 text-govblue font-mono text-xs font-bold uppercase mb-2">
-            <Building2 size={13} /> BBMP Zonal Operations Directory
+            <Building2 size={13} /> Illustrative zone examples
           </div>
           <h2 className="heading text-2xl sm:text-3xl text-slate-900">
-            Bengaluru 8-Zone Civic Redressal Radar
+            Bengaluru zone overview (demonstration)
           </h2>
           <p className="muted mt-1 max-w-2xl text-slate-600">
-            Direct telemetry from Bruhat Bengaluru Mahanagara Palike zonal headquarters. Track active work orders, ward engineers, and SLA performance.
+            Static sample zone names and figures for interface demonstration only. This component receives no telemetry from BBMP or any government office.
           </p>
         </div>
 
@@ -133,7 +133,7 @@ export default function CivicHotspots() {
           to="/dashboard"
           className="btn-secondary text-xs shrink-0 self-start sm:self-auto font-bold"
         >
-          View All 198 Wards <ArrowRight size={14} />
+          Browse reports <ArrowRight size={14} />
         </Link>
       </div>
 
@@ -180,7 +180,7 @@ export default function CivicHotspots() {
                   ? 'bg-amber-100 text-amber-900 border-amber-300'
                   : 'bg-emerald-100 text-emerald-900 border-emerald-300'
               }`}>
-                ● {activeZone.status}
+                ● Demo: {activeZone.status}
               </span>
             </div>
 
@@ -188,22 +188,20 @@ export default function CivicHotspots() {
             <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-950 flex items-start gap-3 text-xs leading-relaxed">
               <ShieldAlert size={18} className="text-amber-700 shrink-0 mt-0.5" />
               <div>
-                <strong className="font-bold">Active Zonal Work Order: </strong>
+                <strong className="font-bold">Sample issue: </strong>
                 <span>{activeZone.criticalAlert}</span>
               </div>
             </div>
 
-            {/* Responsible Engineer & Helplines */}
+            {/* Prototype integration status */}
             <div className="grid sm:grid-cols-2 gap-3 pt-2 text-xs">
               <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="font-mono text-[10px] uppercase font-bold text-slate-500 block">Zonal Executive Engineer</span>
-                <span className="text-slate-900 font-bold mt-0.5 block">{activeZone.aee}</span>
+                <span className="font-mono text-[10px] uppercase font-bold text-slate-500 block">Officer assignment</span>
+                <span className="text-slate-900 font-bold mt-0.5 block">No named official shown</span>
               </div>
               <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="font-mono text-[10px] uppercase font-bold text-slate-500 block">Control Room Line</span>
-                <span className="text-govblue font-mono font-bold mt-0.5 flex items-center gap-1.5">
-                  <Phone size={13} /> {activeZone.phone}
-                </span>
+                <span className="font-mono text-[10px] uppercase font-bold text-slate-500 block">External integration</span>
+                <span className="text-slate-700 font-bold mt-0.5 block">Not connected</span>
               </div>
             </div>
           </div>
@@ -211,26 +209,26 @@ export default function CivicHotspots() {
           {/* 3D KPI Metrics Column */}
           <div className="space-y-3 layer-z-2 border-t lg:border-t-0 lg:border-l border-slate-200 lg:pl-6 pt-4 lg:pt-0">
             <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-              <span className="font-mono text-[11px] font-bold text-slate-500 uppercase block">Pending Grievances</span>
+              <span className="font-mono text-[11px] font-bold text-slate-500 uppercase block">Sample open reports</span>
               <div className="flex items-baseline gap-2 mt-1">
                 <span className="font-mono text-3xl font-black text-slate-900">{activeZone.activeHazards}</span>
-                <span className="font-mono text-xs text-rose-700 font-semibold">Under Inspection</span>
+                <span className="font-mono text-xs text-slate-600 font-semibold">Demonstration count</span>
               </div>
             </div>
 
             <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-              <span className="font-mono text-[11px] font-bold text-slate-500 uppercase block">Resolved (Last 7 Days)</span>
+              <span className="font-mono text-[11px] font-bold text-slate-500 uppercase block">Sample resolved</span>
               <div className="flex items-baseline gap-2 mt-1">
                 <span className="font-mono text-3xl font-black text-emerald-700">{activeZone.resolvedWeek}</span>
-                <span className="font-mono text-xs text-emerald-800 font-semibold">Repairs Certified</span>
+                <span className="font-mono text-xs text-slate-600 font-semibold">Demonstration count</span>
               </div>
             </div>
 
             <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-              <span className="font-mono text-[11px] font-bold text-slate-500 uppercase block">SLA Compliance Rate</span>
+              <span className="font-mono text-[11px] font-bold text-slate-500 uppercase block">Sample completion rate</span>
               <div className="flex items-baseline gap-2 mt-1">
                 <span className="font-mono text-3xl font-black text-govblue">{activeZone.slaCompliance}</span>
-                <span className="font-mono text-xs text-slate-600 font-semibold">On-Time Target</span>
+                <span className="font-mono text-xs text-slate-600 font-semibold">Demonstration statistic</span>
               </div>
             </div>
           </div>

@@ -158,20 +158,15 @@ export default function IssueDetailDrawer({ issue, onClose, onVerify, onShare })
           </section>
         </div>
 
-        {/* Verification Action Bottom */}
+        {/* Read-only sample metadata */}
         <div className="pt-6 mt-6 border-t border-slate-200">
           <div className="flex items-center justify-between mb-3 text-xs font-mono">
             <span className="text-slate-600 font-bold">
-              Citizen Validations: <strong className="text-slate-900">{issue.verifications}</strong>
+              {issue.isDemoData ? 'Sample endorsements:' : 'Endorsements:'} <strong className="text-slate-900">{issue.verifications||0}</strong>
             </span>
-            <span className="text-emerald-800 font-bold">● Active Docket</span>
+            <span className="text-slate-600 font-bold">● {issue.isDemoData ? 'Demo record' : 'Public report'}</span>
           </div>
-          <button
-            onClick={() => onVerify(issue.id)}
-            className="btn-primary w-full text-xs font-bold !py-3 flex items-center justify-center gap-2"
-          >
-            <CheckCircle2 size={16} /> Endorse &amp; Verify Issue Ground-Truth
-          </button>
+          <p className="text-xs text-slate-500">Community endorsement is not enabled in this prototype.</p>
         </div>
       </aside>
     </div>

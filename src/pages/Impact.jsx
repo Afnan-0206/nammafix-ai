@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Activity, AlertTriangle, CheckCircle2, Flag, Trophy, BarChart3, TrendingUp, ShieldCheck, Clock, CheckCheck, Building2 } from 'lucide-react'
 import CountUp from '../components/CountUp'
 import { use3DTilt } from '../hooks/use3DTilt'
+import { api } from '../services/api'
+import { useAuth } from '../context/AuthContext'
 
 function Gauge({ score }) {
   const [drawn, setDrawn] = useState(false)
@@ -51,7 +53,7 @@ function StatCard3D({ icon: Icon, label, value, detail, color = 'text-slate-900'
           <Icon size={20} />
         </div>
         <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded border border-slate-200 ${badgeColor}`}>
-          BBMP Verified
+          Prototype data
         </span>
       </div>
 
@@ -65,27 +67,34 @@ function StatCard3D({ icon: Icon, label, value, detail, color = 'text-slate-900'
 }
 
 export default function Impact({ issues }) {
-  const total = issues.length
-  const verified = issues.filter((issue) => issue.status !== 'Reported' || (issue.userVerifications || 0) > 0).length
-  const resolved = issues.filter((issue) => issue.status === 'Resolved').length
-  const critical = issues.filter((issue) => issue.severity === 'Critical').length
-  const averageUrgency = total ? Math.round(issues.reduce((sum, issue) => sum + issue.urgencyScore, 0) / total) : 0
-  const categoryCounts = issues.reduce((counts, issue) => ({ ...counts, [issue.category]: (counts[issue.category] || 0) + 1 }), {})
+  const { user } = useAuth()
+  const [analytics,setAnalytics] = useState(null)
+  useEffect(() => { if (user && ['admin','officer'].includes(user.role)) Promise.all([api('/analytics/overview'),api('/analytics/wards')]).then(([overview,wards])=>setAnalytics({overview,wards:wards.items})).catch(()=>{}) },[user?.id])
+  const demoIssues = issues.filter((issue)=>issue.isDemoData)
+  const statusCounts = Object.fromEntries((analytics?.overview?.statusCounts||[]).map(row=>[row._id,row.count]))
+  const total = analytics?.overview?.totalComplaints ?? demoIssues.length
+  const verified = analytics ? Object.entries(statusCounts).filter(([key])=>key!=='Reported').reduce((sum,[,n])=>sum+n,0) : demoIssues.filter((issue)=>issue.status!=='Reported').length
+  const resolved = analytics ? (statusCounts.Resolved||0)+(statusCounts['Citizen Confirmation']||0) : demoIssues.filter((issue)=>issue.status==='Resolved').length
+  const critical = analytics ? (analytics.overview.critical||0) : demoIssues.filter((issue)=>issue.severity==='Critical').length
+  const averageUrgency = analytics ? analytics.overview.averagePriority : demoIssues.length ? Math.round(demoIssues.reduce((sum, issue) => sum + issue.urgencyScore, 0) / demoIssues.length) : 0
+  const resolutionRate = analytics?.overview?.resolutionRate ?? 0
+  const categoryCounts = analytics ? Object.fromEntries(analytics.overview.categoryCounts.map(row=>[row._id,row.count])) : demoIssues.reduce((counts, issue) => ({ ...counts, [issue.category]: (counts[issue.category] || 0) + 1 }), {})
   const max = Math.max(...Object.values(categoryCounts), 1)
 
   const cards = [
-    { icon: Flag, label: 'Total Grievances Filed', value: total, detail: '198 Wards intake registry' },
-    { icon: CheckCircle2, label: 'Community Endorsements', value: verified, detail: 'Neighbourhood ground confirmations' },
-    { icon: Trophy, label: 'Certified Restored', value: resolved, detail: 'On-ground roadwork verified closed' },
-    { icon: AlertTriangle, label: 'High Priority Hazards', value: critical, detail: 'Urgent 24h statutory work orders' },
+    { icon: Flag, label: 'Complaints', value: total, detail: analytics ? 'MongoDB aggregation' : 'Bundled demo fixture records' },
+    { icon: CheckCircle2, label: 'Reviewed or active', value: verified, detail: analytics ? 'From stored complaint statuses' : 'Illustrative sample status' },
+    { icon: Trophy, label: 'Resolved', value: resolved, detail: analytics ? 'From stored complaint statuses' : 'Illustrative sample status' },
+    { icon: AlertTriangle, label: 'Critical priority', value: critical, detail: analytics ? 'Open complaints in authorized scope' : 'Illustrative sample priority' },
   ]
 
   const slas = [
-    { service: 'Pothole & Asphalt Road Repair', timeframe: 'Within 24 to 48 Hours', department: 'BBMP Major Roads Wing' },
-    { service: 'Water Pipeline Fracture & Leakage', timeframe: 'Within 24 Hours', department: 'BWSSB Maintenance Division' },
-    { service: 'Storm Water Drainage (SWD) Desilting', timeframe: 'Within 48 Hours', department: 'BBMP SWD Special Cell' },
-    { service: 'Public Streetlight & Junction Repair', timeframe: 'Within 24 Hours', department: 'BESCOM Electrical Safety' },
-    { service: 'Solid Waste & Garbage Cleansing', timeframe: 'Within 12 Hours', department: 'BBMP Solid Waste Management' },
+    { service: 'Pothole & Road Damage', timeframe: '48 hours', department: 'BBMP Road Infrastructure' },
+    { service: 'Water Leakage', timeframe: '24 hours', department: 'BWSSB Water Supply' },
+    { service: 'Drainage Issue', timeframe: '48 hours', department: 'BBMP Storm Water Drainage' },
+    { service: 'Broken Streetlight', timeframe: '48 hours', department: 'BBMP Electrical Division' },
+    { service: 'Garbage & Waste', timeframe: '24 hours', department: 'BBMP Solid Waste Management' },
+    { service: 'Other infrastructure', timeframe: '72 hours', department: 'General Civic Infrastructure' },
   ]
 
   return (
@@ -95,16 +104,16 @@ export default function Impact({ issues }) {
         <div>
           <div className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-1 font-mono text-xs font-bold text-slate-800 shadow-sm mb-3">
             <Building2 size={14} className="text-govblue" />
-            BBMP STATUTORY SERVICE LEVEL AGREEMENTS (SLA)
+            PROTOTYPE STATISTICS
           </div>
           <h1 className="heading text-3xl sm:text-4xl text-slate-900 font-black">
-            Municipal Redressal Impact &amp; SLA Compliance
+            Demonstration impact and target tracking
           </h1>
           <p className="font-kannada text-sm font-semibold text-slate-700 mt-1">
             ಪಾಲಿಕೆ ಸೇವಾ ಮಟ್ಟ ಮತ್ತು ದೂರು ಪರಿಹಾರ ಪ್ರಗತಿ ಪರಿಶೀಲನೆ
           </p>
           <p className="text-sm text-slate-600 mt-2 max-w-2xl leading-relaxed">
-            Statutory municipal performance audit across Bengaluru's 198 administrative wards. Tracks resolution velocity, public community endorsements, and engineering division accountability.
+            {analytics ? 'Aggregated from stored complaint data in your authorized scope. These figures are not government performance statistics.' : 'Charts show bundled demonstration fixtures because guests cannot access detailed analytics. These figures are not government service statistics.'}
           </p>
         </div>
       </div>
@@ -122,13 +131,13 @@ export default function Impact({ issues }) {
         <div className="rounded-xl border border-slate-300 bg-white p-6 sm:p-7 shadow-sm flex flex-col justify-between">
           <div>
             <span className="font-mono text-xs font-bold text-govblue uppercase tracking-wider block">
-              Bengaluru Municipal Index
+              {analytics ? 'Authorized complaint analytics' : 'Demonstration fixture statistics'}
             </span>
             <h2 className="heading text-xl text-slate-900 font-bold mt-1">
-              Average Metropolitan Urgency Rating
+              {analytics ? 'Average rules based priority' : 'Average sample priority'}
             </h2>
             <p className="text-xs text-slate-600 mt-1">
-              Calculated across all open infrastructure dockets using automated AI severity scoring.
+              {analytics ? 'Calculated by MongoDB over your authorized complaint scope.' : 'Calculated from the bundled illustrative reports only.'}
             </p>
 
             <div className="my-6 flex flex-col items-center justify-center">
@@ -137,12 +146,12 @@ export default function Impact({ issues }) {
 
             <div className="space-y-2 text-xs border-t border-slate-200 pt-4">
               <div className="flex justify-between font-mono">
-                <span className="text-slate-600">Urgency Severity Target:</span>
-                <strong className="text-slate-900">&le; 45 / 100</strong>
+                <span className="text-slate-600">Priority scale:</span>
+                <strong className="text-slate-900">0–100 rules score</strong>
               </div>
               <div className="flex justify-between font-mono">
-                <span className="text-slate-600">Statutory SLA Compliance:</span>
-                <strong className="text-emerald-700 font-bold">98.2% On-Time</strong>
+                <span className="text-slate-600">Prototype target completion:</span>
+                <strong className="text-emerald-700 font-bold">{analytics ? `${resolutionRate}% resolved` : 'Demo only'}</strong>
               </div>
             </div>
           </div>
@@ -157,7 +166,7 @@ export default function Impact({ issues }) {
             Grievance Distribution by Defect Type
           </h2>
           <p className="text-xs text-slate-600 mt-1 mb-6">
-            Real-time volume distribution across municipal engineering wings.
+            {analytics ? 'Category counts from MongoDB aggregation.' : 'Category counts from bundled demo reports.'}
           </p>
 
           <div className="space-y-4 text-xs">
@@ -182,22 +191,24 @@ export default function Impact({ issues }) {
         </div>
       </div>
 
-      {/* Statutory SLA Commitment Matrix */}
+      {analytics&&<section className="panel p-6"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="font-mono text-xs uppercase text-civic font-bold">MongoDB aggregation</p><h2 className="heading mt-1 text-xl font-bold">Ward-level complaint performance</h2></div><p className="text-xs text-slate-500">{user.role==='officer'?'Restricted to your department and ward':'Platform overview'}</p></div><div className="mt-4 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b text-xs text-slate-500"><th className="py-2 pr-4">Ward</th><th className="py-2 pr-4">Total</th><th className="py-2 pr-4">Open</th><th className="py-2 pr-4">Resolved</th><th className="py-2">Average resolution</th></tr></thead><tbody>{analytics.wards.map(row=><tr key={row._id||'none'} className="border-b border-slate-100"><td className="py-2 pr-4">{row._id||'Ward unspecified'}</td><td className="py-2 pr-4">{row.total}</td><td className="py-2 pr-4">{row.open}</td><td className="py-2 pr-4">{row.resolved}</td><td className="py-2">{row.avgResolutionMs?`${(row.avgResolutionMs/3600000).toFixed(1)} h`:'—'}</td></tr>)}</tbody></table></div></section>}
+
+      {/* Prototype category target table */}
       <div className="rounded-xl border border-slate-300 bg-white p-6 sm:p-8 shadow-sm my-8">
         <h2 className="heading text-xl font-bold text-slate-900 mb-2">
-          BBMP Statutory Citizen Charter &bull; Service Level Agreements (SLAs)
+          Category based example targets
         </h2>
         <p className="text-xs text-slate-600 mb-6">
-          Official statutory timeframe standards enacted under the Karnataka Public Services Guarantee Act.
+          Example prototype target windows only. They are not official BBMP service commitments or legal guarantees.
         </p>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-100 text-slate-700 font-mono uppercase text-[11px] border-b border-slate-200">
               <tr>
-                <th className="py-3 px-4 font-bold">Public Civic Service</th>
-                <th className="py-3 px-4 font-bold">Statutory SLA Timeframe</th>
-                <th className="py-3 px-4 font-bold">Responsible BBMP Wing</th>
+                <th className="py-3 px-4 font-bold">Complaint category</th>
+                <th className="py-3 px-4 font-bold">Example prototype target</th>
+                <th className="py-3 px-4 font-bold">Suggested department</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">

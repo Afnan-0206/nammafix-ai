@@ -2,7 +2,7 @@ import { initialIssues } from '../data/initialIssues'
 
 const STORAGE_KEY = 'nammafix-issues-v2'
 
-export const statuses = ['Reported', 'Verified', 'Assigned', 'In Progress', 'Resolved']
+export const statuses = ['Reported', 'Verified', 'Assigned', 'In Progress', 'Resolved', 'Citizen Confirmation']
 export const categories = ['Pothole / Road Damage', 'Garbage / Waste', 'Broken Streetlight', 'Water Leakage', 'Drainage Issue', 'Public Infrastructure Damage', 'Other']
 
 export const severityStyles = {

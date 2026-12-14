@@ -106,7 +106,7 @@ export default function Dashboard({ issues, onVerify }) {
         <div>
           <div className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-1 font-mono text-xs font-bold text-slate-800 shadow-sm mb-3">
             <Building2 size={14} className="text-govblue" />
-            BBMP PUBLIC CITIZEN REGISTRY &bull; 198 WARDS
+            PUBLIC COMPLAINT REGISTRY &bull; DEMO RECORDS LABELED
           </div>
           <h1 className="heading text-3xl sm:text-4xl text-slate-900 font-extrabold">
             Public Ward Grievance Registry
@@ -115,7 +115,7 @@ export default function Dashboard({ issues, onVerify }) {
             ಸಾರ್ವಜನಿಕ ವಾರ್ಡ್ ದೂರು ನೋಂದಣಿ ಮತ್ತು ಪ್ರಗತಿ ಪರಿಶೀಲನೆ
           </p>
           <p className="text-sm text-slate-600 mt-2 max-w-2xl leading-relaxed">
-            Live public ledger of municipal grievances filed across Bruhat Bengaluru Mahanagara Palike. Track docket triage stages, contractor assignments, and citizen verifications in real time.
+            Browse privacy-safe complaint references from this prototype. Bundled sample records are labeled as demonstrations; this registry is not connected to BBMP.
           </p>
         </div>
 
@@ -134,32 +134,32 @@ export default function Dashboard({ issues, onVerify }) {
         </div>
       </div>
 
-      {/* 4 3D KPI Telemetry Cards */}
+      {/* Visible registry summary */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 my-8">
         <KpiCard3D
-          label="Total Grievances"
+          label="Visible reports"
           value={issues.length}
-          subtext="Active Municipal Dockets"
+          subtext="Registry records currently loaded"
           icon={FileText}
         />
         <KpiCard3D
-          label="Citizen Verifications"
-          value={totalVerifications}
-          subtext="Community Sign-offs"
+          label="Sample endorsements"
+          value={issues.filter((issue)=>issue.isDemoData).reduce((sum,item)=>sum+(item.verifications||0),0)}
+          subtext="Demo records only; endorsements are disabled"
           color="text-emerald-700"
           icon={CheckCircle2}
         />
         <KpiCard3D
-          label="Certified Resolved"
+          label="Resolved in registry"
           value={resolvedCount}
-          subtext="Completed Roadworks"
+          subtext="Status recorded in current registry data"
           color="text-govblue"
           icon={CheckCheck}
         />
         <KpiCard3D
           label="Critical Hazards"
           value={criticalCount}
-          subtext="Immediate Safety Alerts"
+          subtext="Rules based priority indicators"
           color="text-rose-700"
           icon={ShieldAlert}
         />
@@ -175,7 +175,7 @@ export default function Dashboard({ issues, onVerify }) {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by Docket ID (e.g. BBMP-GRV-...), location, street name, or defect type..."
+              placeholder="Search by report reference, location, street, or category..."
               className="input pl-10 text-sm font-sans"
             />
             {query && (
