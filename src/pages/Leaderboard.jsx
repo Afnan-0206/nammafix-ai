@@ -33,7 +33,7 @@ function MedalCard3D({ name, kannada, unlocked, desc, tier, icon: Icon, docketNu
             {/* Back Side (BBMP Seal & Stamp) */}
             <div className="absolute inset-0 rounded-full bg-slate-900 text-amber-400 flex flex-col items-center justify-center p-1 text-center [transform:rotateY(180deg)] backface-hidden">
               <ShieldCheck size={16} />
-              <span className="text-[8px] font-mono font-bold mt-0.5">BBMP SEAL</span>
+              <span className="text-[8px] font-mono font-bold mt-0.5">DEMO</span>
             </div>
           </div>
         </div>
@@ -43,7 +43,7 @@ function MedalCard3D({ name, kannada, unlocked, desc, tier, icon: Icon, docketNu
             <h3 className="font-display font-bold text-sm text-slate-900">{name}</h3>
             {unlocked ? (
               <span className="text-[10px] font-mono font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 px-2 py-0.5 rounded">
-                Verified Award
+                Prototype badge
               </span>
             ) : (
               <span className="text-[10px] font-mono font-bold bg-slate-100 text-slate-500 border border-slate-300 px-1.5 py-0.5 rounded">
@@ -54,7 +54,7 @@ function MedalCard3D({ name, kannada, unlocked, desc, tier, icon: Icon, docketNu
           <p className="font-kannada text-[11px] font-semibold text-amber-700 mt-0.5">{kannada}</p>
           <p className="text-xs text-slate-600 mt-1 leading-snug">{desc}</p>
           <span className="text-[10px] font-mono text-slate-400 mt-1.5 block">
-            Hover medal coin to view BBMP seal
+            Hover medal coin to view its illustrative design
           </span>
         </div>
       </div>
@@ -69,16 +69,16 @@ export default function Leaderboard({ issues }) {
   const points = reportsSubmitted * 50 + verificationsMade * 15 + resolvedUserReports * 30
 
   const rankTier =
-    points >= 150 ? 'BBMP Civic Sentinel (ನಾಗರಿಕ ಕಾವಲುಗಾರ)' :
-    points >= 60 ? 'BBMP Ward Guardian (ವಾರ್ಡ್ ರಕ್ಷಕ)' :
+    points >= 150 ? 'Civic Sentinel (ನಾಗರಿಕ ಕಾವಲುಗಾರ)' :
+    points >= 60 ? 'Ward Guardian (ವಾರ್ಡ್ ರಕ್ಷಕ)' :
     points >= 15 ? 'Citizen Scout (ನಾಗರಿಕ ಸ್ಕೌಟ್)' :
     'Neighbourhood Watch (ಪ್ರಾರಂಭಿಕ ಸದಸ್ಯ)'
 
   const badges = [
     { name: 'First Civic Report', kannada: 'ಪ್ರಥಮ ದೂರು ಸಲ್ಲಿಕೆ', unlocked: reportsSubmitted >= 1, desc: 'Register 1 verified defect docket', icon: ClipboardList, tier: 'bronze' },
     { name: 'Community Validator', kannada: 'ವಾರ್ಡ್ ಪರಿಶೀಲಕ', unlocked: verificationsMade >= 2, desc: 'Verify 2 active community hazard dockets', icon: Users, tier: 'silver' },
-    { name: 'Civic Champion', kannada: 'ನಾಗರಿಕ ಸಾಧಕ', unlocked: points >= 100, desc: 'Earn 100 municipal civic merit points', icon: Award, tier: 'gold' },
-    { name: 'Statutory Resolution Sign-off', kannada: 'ಕಾಮಗಾರಿ ದೃಢೀಕರಣ', unlocked: resolvedUserReports >= 1, desc: 'Verify before/after road repair completion', icon: CheckCircle2, tier: 'platinum' },
+    { name: 'Civic Champion', kannada: 'ನಾಗರಿಕ ಸಾಧಕ', unlocked: points >= 100, desc: 'Earn 100 prototype civic points', icon: Award, tier: 'gold' },
+    { name: 'Resolution Milestone', kannada: 'ಕಾಮಗಾರಿ ದೃಢೀಕರಣ', unlocked: resolvedUserReports >= 1, desc: 'Record a resolved report in this prototype', icon: CheckCircle2, tier: 'platinum' },
   ]
 
   return (
@@ -88,21 +88,21 @@ export default function Leaderboard({ issues }) {
         <div>
           <div className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-1 font-mono text-xs font-bold text-slate-800 shadow-sm mb-3">
             <Trophy size={14} className="text-amber-600" />
-            BBMP CITIZEN RECOGNITION &bull; PUBLIC ENGAGEMENT
+            ACADEMIC PROTOTYPE &bull; OPTIONAL GAMIFICATION
           </div>
           <h1 className="heading text-3xl sm:text-4xl text-slate-900 font-black">
-            Citizen Civic Champions &amp; Ward Recognition
+            Civic Participation Milestones
           </h1>
           <p className="font-kannada text-sm font-semibold text-slate-700 mt-1">
             ನಾಗರಿಕ ಶ್ರೇಯಾಂಕ ಮತ್ತು ಸಾರ್ವಜನಿಕ ಸಹಭಾಗಿತ್ವ ಗೌರವ
           </p>
           <p className="text-sm text-slate-600 mt-2 max-w-2xl leading-relaxed">
-            Bruhat Bengaluru Mahanagara Palike rewards citizens who actively document infrastructure defects and verify contractor road repairs. Earn merit points to unlock civic achievement seals.
+            An illustrative points and badge concept based on activity in this prototype. It is not an official civic recognition program.
           </p>
         </div>
 
         <div className="p-4 rounded-xl border border-amber-300 bg-amber-50 self-start sm:self-auto text-right">
-          <span className="font-mono text-[10px] text-amber-900 uppercase font-bold tracking-wider block">Official Rank Tier</span>
+          <span className="font-mono text-[10px] text-amber-900 uppercase font-bold tracking-wider block">Prototype rank</span>
           <span className="font-display text-sm font-black text-slate-900 flex items-center gap-1.5 justify-end mt-1">
             <Star size={16} className="text-amber-600 fill-amber-600" /> {rankTier}
           </span>
@@ -116,7 +116,7 @@ export default function Leaderboard({ issues }) {
           <div className="font-display text-3xl font-black text-slate-900 mt-1">
             <CountUp value={reportsSubmitted} />
           </div>
-          <span className="text-[11px] text-slate-600 font-medium mt-0.5 block">Official Dockets Logged</span>
+          <span className="text-[11px] text-slate-600 font-medium mt-0.5 block">Reports in this prototype</span>
         </div>
 
         <div className="p-5 rounded-xl border border-slate-300 bg-white shadow-sm">
@@ -139,7 +139,7 @@ export default function Leaderboard({ issues }) {
       {/* 3D Metallic Medal Showcase */}
       <div className="my-8">
         <h2 className="heading text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
-          <Medal size={20} className="text-govblue" /> Statutory Civic Achievement Seals
+          <Medal size={20} className="text-govblue" /> Illustrative achievement badges
         </h2>
         <div className="grid sm:grid-cols-2 gap-4">
           {badges.map((b) => (

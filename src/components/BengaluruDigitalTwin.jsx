@@ -21,8 +21,8 @@ const LANDMARKS = [
       floors: '32',
       buildingType: 'Commercial',
       address: '24, Vittal Mallya Road, Bengaluru, Karnataka',
-      source: 'OpenStreetMap / Cesium',
-      lastUpdated: '2024-01-15',
+      source: 'Illustrative geographic reference; not verified or live',
+      lastUpdated: 'Demonstration dataset',
     },
     nearby: {
       road: '120 m',
@@ -47,8 +47,8 @@ const LANDMARKS = [
       floors: '4',
       buildingType: 'Government Legislature',
       address: 'Ambedkar Veedhi, Sampangi Rama Nagara, Bengaluru',
-      source: 'Government of Karnataka GIS',
-      lastUpdated: '2024-02-10',
+      source: 'Illustrative reference layer; not a government feed',
+      lastUpdated: 'Demonstration dataset',
     },
     nearby: {
       road: '50 m (Ambedkar Veedhi)',
@@ -73,8 +73,8 @@ const LANDMARKS = [
       floors: '2',
       buildingType: 'Historical Heritage',
       address: 'Vasanth Nagar, Bengaluru, Karnataka',
-      source: 'Archaeological Survey / OSM',
-      lastUpdated: '2023-11-20',
+      source: 'Illustrative geographic reference; not verified or live',
+      lastUpdated: 'Demonstration dataset',
     },
     nearby: {
       road: '80 m (Palace Road)',
@@ -99,8 +99,8 @@ const LANDMARKS = [
       floors: 'Depth 4.8 m',
       buildingType: 'Natural Catchment Lake',
       address: 'Ulsoor / Halasuru, East Bengaluru',
-      source: 'BBMP Lakes Monitoring System',
-      lastUpdated: '2024-03-01',
+      source: 'Illustrative reference layer; not a live feed',
+      lastUpdated: 'Demonstration dataset',
     },
     nearby: {
       road: '40 m (Kensington Road)',
@@ -125,8 +125,8 @@ const LANDMARKS = [
       floors: 'Depth 5.2 m',
       buildingType: 'Stormwater Wetland',
       address: 'Bellary Road / Outer Ring Road Junction, Hebbal',
-      source: 'Karnataka Forest Dept / BBMP',
-      lastUpdated: '2024-02-18',
+      source: 'Illustrative reference layer; not a live feed',
+      lastUpdated: 'Demonstration dataset',
     },
     nearby: {
       road: '25 m (Hebbal Flyover)',
@@ -151,8 +151,8 @@ const LANDMARKS = [
       floors: 'Area 300 Acres',
       buildingType: 'Public Green Space',
       address: 'Kasturba Road, Central Bengaluru',
-      source: 'Horticulture Department, Karnataka',
-      lastUpdated: '2024-01-10',
+      source: 'Illustrative geographic reference; not verified or live',
+      lastUpdated: 'Demonstration dataset',
     },
     nearby: {
       road: '0 m (Kasturba Road)',
@@ -177,8 +177,8 @@ const LANDMARKS = [
       floors: '240 Acres',
       buildingType: 'Heritage Botanical Reserve',
       address: 'Mavalli / Basavanagudi, Bengaluru',
-      source: 'Horticulture Department / GBA',
-      lastUpdated: '2024-02-05',
+      source: 'Illustrative geographic reference; not verified or live',
+      lastUpdated: 'Demonstration dataset',
     },
     nearby: {
       road: '60 m (Lalbagh Fort Road)',
@@ -203,8 +203,8 @@ const LANDMARKS = [
       floors: '10 Platforms',
       buildingType: 'Intermodal Transit Hub',
       address: 'Majestic, Sevashrama, Bengaluru',
-      source: 'Indian Railways / BMRCL',
-      lastUpdated: '2024-01-22',
+      source: 'Illustrative geographic reference; not verified or live',
+      lastUpdated: 'Demonstration dataset',
     },
     nearby: {
       road: '20 m (Gubbi Thotadappa Road)',
@@ -229,8 +229,8 @@ const LANDMARKS = [
       floors: '14',
       buildingType: 'Commercial Tech Park',
       address: 'Outer Ring Road, Nagavara, Bengaluru',
-      source: 'Embassy Office Parks / GBA',
-      lastUpdated: '2024-02-14',
+      source: 'Illustrative geographic reference; not verified or live',
+      lastUpdated: 'Demonstration dataset',
     },
     nearby: {
       road: '10 m (Outer Ring Road)',
@@ -255,8 +255,8 @@ const LANDMARKS = [
       floors: 'Terminals 1 & 2',
       buildingType: 'International Airport',
       address: 'Devanahalli, Bengaluru Rural',
-      source: 'BIAL / AAI',
-      lastUpdated: '2024-03-05',
+      source: 'Illustrative geographic reference; not verified or live',
+      lastUpdated: 'Demonstration dataset',
     },
     nearby: {
       road: '0 m (Airport Expressway NH-44)',
@@ -301,7 +301,7 @@ export default function BengaluruDigitalTwin() {
 
   return (
     <div className="relative w-full h-[640px] sm:h-[720px] rounded-2xl overflow-hidden select-none border border-slate-700 bg-slate-950 font-sans shadow-2xl">
-      {/* ─── 1. Live Google 3D Earth / Maps Feed Layer ─── */}
+      {/* External map baselayer with illustrative local overlays */}
       <div className="absolute inset-0 w-full h-full bg-slate-950">
         <iframe
           src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d58170.87027506553!2d77.62251494063115!3d12.912340508147711!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e1!3m2!1sen!2sin!4v1789308296796!5m2!1sen!2sin"
@@ -311,7 +311,7 @@ export default function BengaluruDigitalTwin() {
           allowFullScreen=""
           loading="eager"
           referrerPolicy="strict-origin-when-cross-origin"
-          title="Google 3D Maps Bengaluru Live Infrastructure Layer"
+          title="External Bengaluru map baselayer with illustrative overlays"
           className="w-full h-full filter contrast-[1.05]"
         />
       </div>
@@ -325,10 +325,10 @@ export default function BengaluruDigitalTwin() {
           </div>
           <div>
             <h1 className="font-display text-sm sm:text-base font-extrabold text-white tracking-wide leading-none">
-              Bengaluru Urban Infrastructure Matrix &bull; Live 3D Twin
+              Bengaluru Digital Twin &bull; Illustrative Layers
             </h1>
             <p className="font-mono text-[10px] text-slate-400 mt-1">
-              BBMP &amp; Greater Bengaluru Authority (GBA) Spatial Matrix
+              Geographic visualization only; not live civic operations data
             </p>
           </div>
         </div>
@@ -381,7 +381,7 @@ export default function BengaluruDigitalTwin() {
           )}
         </div>
 
-        {/* Top-Right: Location Pill, Live Status, Compass */}
+        {/* Top-right: location, layer note and compass */}
         <div className="flex items-center gap-2.5 interactive-panel">
           <div className="hidden lg:flex items-center gap-2 bg-slate-900/90 border border-slate-700/80 px-3 py-2 rounded-xl text-xs font-mono shadow-lg text-slate-300">
             <MapPin size={14} className="text-cyan-400" />
@@ -391,13 +391,13 @@ export default function BengaluruDigitalTwin() {
           <div className="flex items-center gap-2 bg-slate-900/90 border border-slate-700/80 px-3 py-2 rounded-xl text-xs font-mono shadow-lg">
             <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
             <span className="text-emerald-400 font-bold text-[11px]">
-              Live 3D Satellite Stream
+              External map baselayer
             </span>
           </div>
 
           <button
             onClick={() => {
-              const iframe = document.querySelector('iframe[title="Google 3D Maps Bengaluru Live Infrastructure Layer"]')
+              const iframe = document.querySelector('iframe[title="External Bengaluru map baselayer with illustrative overlays"]')
               if (iframe) iframe.src = iframe.src
             }}
             className="h-9 w-9 rounded-xl bg-slate-900/90 border border-slate-700/80 flex items-center justify-center text-rose-500 hover:text-white cursor-pointer shadow-lg transition"

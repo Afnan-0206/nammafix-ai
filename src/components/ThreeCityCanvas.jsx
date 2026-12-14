@@ -315,11 +315,11 @@ export default function ThreeCityCanvas({ onSelectWard, activeWard = 'Whitefield
 
     // ─── 3D Hazard Pins ───
     const pinData = [
-      { name: 'Whitefield', category: 'Road Hazard · Pothole Defect', urgency: '88/100', officer: 'Er. R. Ramesh, AEE Road Infrastructure', x: 12, z: 12, color: 0xdc2626, status: 'Active Crew Dispatched' },
-      { name: 'Bellandur', category: 'Drainage Culvert Overflow', urgency: '74/100', officer: 'Er. S. Manjunath, AEE Stormwater Drains', x: 16, z: -8, color: 0xd97706, status: 'Desilting In Progress' },
-      { name: 'Indiranagar', category: 'Hot-Mix Bitumen Resurfacing', urgency: 'Resolved', officer: 'Er. Priya Rao, Executive Engineer', x: -8, z: 14, color: 0x047857, status: 'Public Audit Certified' },
-      { name: 'HSR Layout', category: 'Junction Streetlight Failure', urgency: '62/100', officer: 'Er. K. Suresh, BESCOM Section Officer', x: 7, z: -18, color: 0xd97706, status: 'Under Inspection' },
-      { name: 'Varthur', category: 'Bridge Approach Grading', urgency: '79/100', officer: 'Er. V. Anand, BBMP Major Infrastructure', x: -18, z: 8, color: 0x1d4ed8, status: 'Contractor Work Order Issued' },
+      { name: 'Whitefield', category: 'Example road issue', urgency: 'Demo', officer: 'No officer data', x: 12, z: 12, color: 0xdc2626, status: 'Illustrative marker' },
+      { name: 'Bellandur', category: 'Example drainage issue', urgency: 'Demo', officer: 'No officer data', x: 16, z: -8, color: 0xd97706, status: 'Illustrative marker' },
+      { name: 'Indiranagar', category: 'Example repair', urgency: 'Demo', officer: 'No officer data', x: -8, z: 14, color: 0x047857, status: 'Illustrative marker' },
+      { name: 'HSR Layout', category: 'Example streetlight issue', urgency: 'Demo', officer: 'No officer data', x: 7, z: -18, color: 0xd97706, status: 'Illustrative marker' },
+      { name: 'Varthur', category: 'Example infrastructure issue', urgency: 'Demo', officer: 'No officer data', x: -18, z: 8, color: 0x1d4ed8, status: 'Illustrative marker' },
     ]
 
     const pinMeshes = []
@@ -522,16 +522,16 @@ export default function ThreeCityCanvas({ onSelectWard, activeWard = 'Whitefield
       {/* 3D WebGL Canvas Viewport */}
       <div ref={containerRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
-      {/* Official Government 3D Top Header Strip */}
+      {/* Demonstration scene header */}
       <div className="absolute top-4 left-4 z-10 bg-white border border-slate-300 rounded-xl px-4 py-2.5 shadow-sm max-w-sm">
         <div className="flex items-center gap-2">
           <span className="h-2.5 w-2.5 rounded-full bg-emerald-600 animate-pulse shrink-0" />
           <span className="font-mono text-xs font-bold text-slate-900 tracking-wide uppercase">
-            BBMP 3D Ward Topography · Live Matrix
+            Illustrative Bengaluru scene
           </span>
         </div>
         <p className="font-sans text-[11px] text-slate-600 mt-1 leading-snug">
-          Real-time WebGL municipal matrix. Moving vehicles indicate active BBMP roadwork squads. Click pins to zoom &amp; inspect ward dockets.
+          Static scene for visualization only. All vehicles, staff and markers are demonstration content, not live municipal activity.
         </p>
       </div>
 
@@ -654,8 +654,8 @@ export default function ThreeCityCanvas({ onSelectWard, activeWard = 'Whitefield
       {/* Bottom Right Live Fleet & Legend */}
       <div className="absolute bottom-4 right-4 z-10 bg-white border border-slate-300 rounded-xl p-3 shadow-sm text-[11px] font-mono space-y-1.5">
         <div className="font-bold text-slate-900 border-b border-slate-200 pb-1 flex items-center justify-between gap-3">
-          <span>BBMP FLEET TELEMETRY</span>
-          <span className="text-[10px] text-emerald-700 bg-emerald-50 px-1.5 rounded border border-emerald-200">3 SQUADS EN ROUTE</span>
+              <span>ILLUSTRATIVE SCENE LEGEND</span>
+          <span className="text-[10px] text-slate-600 bg-slate-50 px-1.5 rounded border border-slate-200">STATIC DEMO</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="h-2.5 w-2.5 rounded bg-emerald-700" />

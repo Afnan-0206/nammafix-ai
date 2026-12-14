@@ -1,0 +1,3 @@
+import mongoose from 'mongoose'
+const schema = new mongoose.Schema({ issue: { type: mongoose.Schema.Types.ObjectId, ref: 'Issue', required: true, index: true }, actor: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, actorRole: { type: String, enum: ['citizen', 'officer', 'admin', 'system'], required: true }, action: { type: String, required: true }, previousStatus: String, newStatus: String, message: { type: String, maxlength: 2000 }, attachments: [{ url: String, publicId: String, mimeType: String, bytes: Number }], timestamp: { type: Date, default: Date.now, index: true } }, { versionKey: false })
+export default mongoose.model('IssueEvent', schema)

@@ -1,25 +1,21 @@
-import { BarChart3, FilePlus2, Home, LayoutDashboard, Menu, ShieldCheck, Trophy, X } from 'lucide-react'
+import { BarChart3, FilePlus2, Home, LayoutDashboard, Menu, ShieldCheck, Trophy, X, UserRound, Settings } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useState } from 'react'
-
-const mainTabs = [
-  [Home, 'Home', '/'],
-  [FilePlus2, 'File', '/report'],
-  [LayoutDashboard, 'Registry', '/dashboard'],
-  [ShieldCheck, 'Console', '/authority'],
-]
-
-const moreTabs = [
-  [BarChart3, 'Impact & SLAs', '/impact'],
-  [Trophy, 'Citizen Champions', '/leaderboard'],
-]
+import { useAuth } from '../context/AuthContext'
 
 export default function MobileBottomNav() {
   const [moreOpen, setMoreOpen] = useState(false)
+  const { user } = useAuth()
+  const mainTabs = [[Home, 'Home', '/'], [LayoutDashboard, 'Registry', '/dashboard']]
+  if (user?.role === 'citizen') mainTabs.splice(1, 0, [FilePlus2, 'File', '/report'])
+  if (user && ['officer','admin'].includes(user.role)) mainTabs.push([ShieldCheck, 'Workspace', user.role==='admin'?'/admin':'/authority'])
+  const moreTabs = [[BarChart3, 'Impact', '/impact'], [Trophy, 'Demo leaderboard', '/leaderboard']]
+  if (user?.role === 'citizen') moreTabs.push([UserRound,'My reports','/my-reports'])
+  if (user?.role === 'admin') moreTabs.push([Settings,'Admin dashboard','/admin'])
 
   return (
     <>
-      <nav className="fixed bottom-0 left-0 right-0 z-40 sm:hidden bg-white border-t border-slate-300 grid grid-cols-5 h-14 items-center px-1 shadow-lg">
+      <nav style={{ gridTemplateColumns: `repeat(${mainTabs.length + 1}, minmax(0, 1fr))` }} className="fixed bottom-0 left-0 right-0 z-40 sm:hidden bg-white border-t border-slate-300 grid h-14 items-center px-1 shadow-lg">
         {mainTabs.map(([Icon, label, path]) => (
           <NavLink
             key={path}

@@ -75,7 +75,7 @@ export default function IssueCard({ issue, onVerify, onView, onShare, compact = 
             />
             <div className="absolute top-2 left-2 px-2 py-0.5 rounded bg-slate-900/90 border border-emerald-500/40 text-[9px] font-mono font-semibold text-emerald-300 flex items-center gap-1.5 shadow-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-              AUTHENTIC BBMP FIELD EVIDENCE
+              {issue.isDemoData ? 'ILLUSTRATIVE DEMO PHOTO' : 'CITIZEN SUBMITTED PHOTO'}
             </div>
           </div>
         )}
@@ -134,12 +134,12 @@ export default function IssueCard({ issue, onVerify, onView, onShare, compact = 
         </div>
       </div>
 
-      {/* Footer Details & Verification Action */}
+      {/* Footer details */}
       <div className="border-t border-slate-200 bg-slate-50/80 p-4 pt-3 layer-z-1">
         <div className="flex items-center justify-between text-xs text-slate-600 mb-3 font-mono">
-          <span className="flex items-center gap-1.5 font-bold text-emerald-800">
-            <Users size={13} className="text-emerald-700" />
-            <span>{issue.verifications} Verifications</span>
+          <span className="flex items-center gap-1.5 font-bold text-slate-600">
+            <Users size={13} className="text-slate-500" />
+            <span>{issue.isDemoData ? `${issue.verifications || 0} sample endorsements` : 'Community endorsements not enabled'}</span>
           </span>
           <span className="text-[11px] text-slate-500">
             {formatDate(issue.createdAt)}
@@ -147,13 +147,7 @@ export default function IssueCard({ issue, onVerify, onView, onShare, compact = 
         </div>
 
         {!compact && (
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              onClick={verify}
-              className="btn-secondary text-xs !py-2 flex items-center justify-center gap-1 font-bold"
-            >
-              <CheckCircle2 size={14} className="text-emerald-700" /> Verify
-            </button>
+          <div className="grid grid-cols-1 gap-2">
             <button
               onClick={() => onView(issue.id)}
               className="btn-primary text-xs !py-2 flex items-center justify-center gap-1 font-bold"
