@@ -9,9 +9,14 @@
     "dev:server": "npm run dev --prefix server",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "npm test --prefix server"
+    "test": "npm test --prefix server",
+    "demo": "npm run build && npm run demo --prefix server"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.0",
+    "@fontsource-variable/fraunces": "^6.0.0",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "heic2any": "^0.0.4",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -23,6 +28,7 @@
     "autoprefixer": "^10.4.20",
     "concurrently": "^10.1.0",
     "postcss": "^8.4.49",
+    "prettier": "^3.10.3",
     "tailwindcss": "^3.4.16",
     "vite": "^6.0.5"
   }

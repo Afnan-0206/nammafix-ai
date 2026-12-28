@@ -18,7 +18,6 @@ function validateImageSignature(file) {
 }
 export async function persistFiles(files = []) {
   if (files.length && process.env.NODE_ENV === 'production' && !cloudinaryEnabled) throw new Error('Cloudinary must be configured for production image uploads')
-  if (files.length && process.env.NODE_ENV === 'production' && !cloudinaryEnabled) throw new Error('Cloudinary must be configured for production image uploads')
   const result = []
   for (const file of files) {
     validateImageSignature(file)

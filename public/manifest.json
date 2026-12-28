@@ -1,15 +1,15 @@
 {
-  "name": "NammaFix AI",
+  "name": "NammaFix Bengaluru",
   "short_name": "NammaFix",
-  "description": "AI-powered civic issue reporting for Bengaluru",
+  "description": "Report Bengaluru neighbourhood issues and follow repairs.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0B0F14",
-  "theme_color": "#00C9A7",
+  "background_color": "#f1f3ff",
+  "theme_color": "#3047ca",
   "orientation": "portrait-primary",
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/nammafix-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/nammafix-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/nammafix-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

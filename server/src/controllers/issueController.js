@@ -10,21 +10,26 @@ import { triageIssue } from '../services/triageService.js'
 import { assertTransition, recordEvent } from '../services/issueService.js'
 import { persistFiles } from '../middleware/upload.js'
 
-const createSchema = z.object({ title: z.string().trim().min(5).max(120), description: z.string().trim().min(15).max(3000), category: z.string().optional(), location: z.string().trim().min(3).max(500), ward: z.string().max(120).optional(), zone: z.string().max(120).optional(), latitude: z.coerce.number().min(-90).max(90).optional(), longitude: z.coerce.number().min(-180).max(180).optional(), hasImage: z.coerce.boolean().optional() })
 const CATEGORIES = ['Pothole / Road Damage','Garbage / Waste','Broken Streetlight','Water Leakage','Drainage Issue','Public Infrastructure Damage','Other']
+const createSchema = z.object({ title: z.string().trim().min(5).max(120), description: z.string().trim().min(15).max(3000), category: z.enum(CATEGORIES).optional(), location: z.string().trim().min(3).max(500), ward: z.string().max(120).optional(), zone: z.string().max(120).optional(), latitude: z.coerce.number().min(-90).max(90).optional(), longitude: z.coerce.number().min(-180).max(180).optional(), hasImage: z.coerce.boolean().optional() })
 const populate = (query) => query.populate('reporter', 'name').populate('assignedOfficer', 'name department ward')
 const isAdmin = (user) => user?.role === 'admin'
 const refId = (value) => value?._id?.toString() || value?.toString?.()
 const canAccess = (issue, user) => isAdmin(user) || refId(issue.reporter) === user.id || refId(issue.assignedOfficer) === user.id || (user.role === 'officer' && issue.department === user.department && (!user.ward || issue.ward === user.ward))
 const officerCanManage = (issue, user) => user.role === 'admin' || (user.role === 'officer' && (refId(issue.assignedOfficer) === user.id || (issue.department === user.department && (!user.ward || issue.ward === user.ward))))
 
+// Public reports omit evidence, exact coordinates and internal notes.
+function publicReport(issue) {
+  const { issueId, title, ward, department, category, createdAt, status, severity, priorityScore } = issue
+  return { issueId, title, ward, department, category, createdAt, status, severity, priorityScore }
+}
 export async function list(req, res) {
   const page = Math.max(1, Number(req.query.page) || 1), limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20))
   const filter = { isDemoData: false }
   if (req.query.status) filter.status = req.query.status; if (req.query.category) filter.category = req.query.category; if (req.query.ward) filter.ward = req.query.ward
   if (req.query.q) filter.$or = ['issueId', 'title', 'description', 'location.address'].map((field) => ({ [field]: { $regex: String(req.query.q).slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' } }))
-  const [items, total] = await Promise.all([Issue.find(filter).select('-reporter').populate('assignedOfficer', 'name department').sort({ priorityScore: -1, createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(), Issue.countDocuments(filter)])
-  return ok(res, { items, page, limit, total, pages: Math.ceil(total / limit) })
+  const [items, total] = await Promise.all([Issue.find(filter).select('issueId title ward department category createdAt status severity priorityScore').sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).lean(), Issue.countDocuments(filter)])
+  return ok(res, { items: items.map(publicReport), page, limit, total, pages: Math.ceil(total / limit) })
 }
 export async function create(req, res) {
   const data = createSchema.parse(req.body)
@@ -35,7 +40,7 @@ export async function create(req, res) {
   const matches = await findDuplicates({ ...data, location, category: data.category || triage.category })
   const issue = await Issue.create({ ...triage, issueId: await generateIssueId(), title: data.title, description: data.description, category: data.category || triage.category, ward: data.ward, zone: data.zone, location, images, reporter: req.user._id, possibleDuplicates: matches.map((match) => match._id) })
   await recordEvent(issue, req.user, 'submitted', 'Complaint submitted', null, 'Reported')
-  await issue.populate('possibleDuplicates', 'issueId title category status ward location')
+  await issue.populate('possibleDuplicates', 'issueId title category status ward')
   return ok(res, { issue, possibleDuplicates: issue.possibleDuplicates }, 'Complaint created successfully', 201)
 }
 export async function preview(req, res) {
@@ -44,21 +49,21 @@ export async function preview(req, res) {
   const location = { address: data.location, ...(coords ? { coordinates: coords } : {}) }
   const triage = triageIssue({ ...data, images: data.hasImage ? [{}] : [] })
   const possibleDuplicates = await findDuplicates({ ...data, category: data.category || triage.category, location })
-  return ok(res, { triage, possibleDuplicates }, 'Report preview ready')
+  return ok(res, { triage, possibleDuplicates: possibleDuplicates.map(publicReport) }, 'Report preview ready')
 }
 export async function mine(req, res) { const items = await populate(Issue.find({ reporter: req.user._id }).sort({ createdAt: -1 })); return ok(res, { items }) }
 export async function detail(req, res) {
   const issue = await Issue.findOne({ $or: [{ issueId: req.params.id }, ...(req.params.id.match(/^[a-f\d]{24}$/i) ? [{ _id: req.params.id }] : [])], isDemoData: false }).populate('reporter', 'name').populate('assignedOfficer', 'name department').populate('resolution.resolvedBy', 'name')
   if (!issue) return fail(res, 404, 'Complaint not found')
   if (req.user && canAccess(issue, req.user)) return ok(res, { issue })
-  const publicIssue = issue.toJSON(); delete publicIssue.reporter; publicIssue.images = publicIssue.images.map(({ url, mimeType }) => ({ url, mimeType })); return ok(res, { issue: publicIssue })
+  return ok(res, { issue: publicReport(issue) })
 }
 export async function history(req, res) {
   const issue = await Issue.findOne({ issueId: req.params.id }); if (!issue) return fail(res, 404, 'Complaint not found')
   if (!canAccess(issue, req.user)) return fail(res, 403, 'You cannot view this complaint history')
   return ok(res, { items: await IssueEvent.find({ issue: issue._id }).populate('actor', 'name role').sort({ timestamp: 1 }).lean() })
 }
-export async function duplicates(req, res) { const issue = await Issue.findOne({ issueId: req.params.id }).populate('possibleDuplicates', 'issueId title category status ward location'); if (!issue) return fail(res, 404, 'Complaint not found'); if (!canAccess(issue, req.user)) return fail(res, 403, 'Access denied'); return ok(res, { items: issue.possibleDuplicates }) }
+export async function duplicates(req, res) { const issue = await Issue.findOne({ issueId: req.params.id }).populate('possibleDuplicates', 'issueId title category status ward'); if (!issue) return fail(res, 404, 'Complaint not found'); if (!canAccess(issue, req.user)) return fail(res, 403, 'Access denied'); return ok(res, { items: issue.possibleDuplicates }) }
 export async function verify(req, res) {
   const issue = await Issue.findOne({ issueId: req.params.id }); if (!issue) return fail(res, 404, 'Complaint not found')
   if (req.user.role === 'officer' && !officerCanManage(issue, req.user)) return fail(res, 403, 'Complaint is outside your assignment')

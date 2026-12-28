@@ -57,3 +57,35 @@ test('logout invalidates refresh session', async () => { const { client, respons
 test('triage rules return explainable category, department, priority and target', async () => {
   const { triageIssue } = await import('../src/services/triageService.js'); const result = triageIssue({ title:'Water leak',description:'Exposed pipe leak is dangerous and flooding a walkway',images:[] }); assert.equal(result.category,'Water Leakage'); assert.equal(result.department,'BWSSB Water Supply'); assert.equal(result.severity,'High'); assert.match(result.triage.explanation,/Matched/); assert.ok(result.targetResolutionAt > new Date())
 })
+
+test('explicit category wins even when a road name contains a competing keyword', async () => {
+  const {triageIssue} = await import('../src/services/triageService.js')
+  const input = { title: 'Burst pipe on Old Airport Road', description: 'Water leaking from a broken pipe' }
+  for (const category of [undefined,'Water Leakage']) {
+    const result = triageIssue({...input,category})
+    assert.equal(result.department,'BWSSB Water Supply')
+    assert.equal(result.category,'Water Leakage')
+    assert.ok(Math.abs(result.targetResolutionAt - Date.now() - 86400000) < 1000)
+  }
+  assert.equal(triageIssue({...input,category:'Other'}).department,'General Civic Infrastructure')
+  assert.equal(triageIssue({...input,category:'Broken Streetlight'}).department,'BBMP Electrical Division')
+})
+
+test('public report summaries exclude private fields and owners retain access',async ()=>{
+  const {client,response}=await register('private@example.test')
+  const token=response.headers['set-cookie'].find(v=>v.startsWith('nf_csrf=')).split(';')[0].split('=')[1]
+  const fields={title:'Pipe leak at park entrance',description:'Private test details for water department',location:'Exact location',latitude:12.98,longitude:77.6}
+  const made=await client.post('/api/issues').set('x-csrf-token',token).send(fields)
+  assert.equal(made.status,201)
+  const id=made.body.data.issue.issueId
+  const guest=await agent()
+  const list=(await guest.get('/api/issues')).body.data.items.find(item=>item.issueId===id)
+  const detail=(await guest.get('/api/issues/'+id)).body.data.issue
+  const preview=(await client.post('/api/issues/preview').set('x-csrf-token',token).send(fields)).body.data.possibleDuplicates[0]
+  for(const summary of [list,detail,preview]) {
+    assert.equal(summary.issueId,id)
+    for(const key of ['reporter','description','triage','location','images','resolution','citizenConfirmation']) assert.equal(key in summary,false)
+  }
+  assert.equal((await client.get('/api/issues/'+id)).body.data.issue.location.address,fields.location)
+  assert.equal((await client.post('/api/issues/preview').set('x-csrf-token',token).send({...fields,category:'Invalid'})).status,400)
+})
