@@ -1,8 +1,10 @@
-# NammaFix AI
+# NammaFix
+
+**Meetup demo** — Run `npm run demo` and open [the local app](http://127.0.0.1:4178). See the [three-minute walkthrough](MEETUP.md). The demo uses temporary accounts and a fresh local database. Normal development and production use the configuration below.
 
 **NammaFix AI — Bengaluru Civic Grievance Management Platform** is a student-built academic prototype. It is not affiliated with BBMP or any government authority. Complaint records and operational statistics may include demonstration data.
 
-The existing React/Vite application remains the frontend. An Express API and MongoDB/Mongoose backend provide citizen accounts, complaint submission and tracking, role-based officer/admin features, image storage, and an append-only issue event history. The 3D Bengaluru scene and machinery viewer are illustrative visualizations, not live geographic telemetry.
+The existing React/Vite application remains the frontend. An Express API and MongoDB/Mongoose backend provide citizen accounts, complaint submission and tracking, role-based officer/admin features, image storage, and an append-only issue event history. The active interface focuses on reporting, assignment, repair evidence and citizen review. Legacy visualizations are excluded from the active routes.
 
 ## Requirements
 
@@ -65,7 +67,7 @@ See [deployment guide](docs/deployment-guide.md) for Atlas, Render, Vercel and C
 ## Project layout
 
 ```text
-src/             Existing React app, 3D components, auth context, API client and pages
+src/             React app, auth context, API client and pages
 server/src/      Express app, Mongoose models, routes, controllers and services
 server/tests/    Supertest integration tests using an isolated in-memory MongoDB
 docs/            Architecture, data model, API, RBAC, test, deploy and sprint docs
