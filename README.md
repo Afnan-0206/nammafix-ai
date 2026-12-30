@@ -1,10 +1,24 @@
-# NammaFix
+# NammaFix — Civic issue reporting
+
+NammaFix helps residents report local civic issues and follow how they are reviewed, assigned and resolved. Built as a Bengaluru-focused academic prototype, it demonstrates a transparent complaint lifecycle instead of replacing an official municipal service.
+
+## Who it is for
+
+| Role | What you can do |
+| --- | --- |
+| Resident | Register, report an issue with location and optional photo, track your reports and confirm or reopen a resolution. |
+| Officer | Review assigned work, record progress and submit resolution evidence. |
+| Administrator | Manage officers, verify and assign complaints, and inspect service metrics. |
+
+A typical workflow is **report → verify → assign → progress → resolution evidence → resident review**. Each recorded event contributes to the complaint history.
+
+## Try it
 
 **Meetup demo** — Run `npm run demo` and open [the local app](http://127.0.0.1:4178). See the [three-minute walkthrough](MEETUP.md). The demo uses temporary accounts and a fresh local database. Normal development and production use the configuration below.
 
 **NammaFix AI — Bengaluru Civic Grievance Management Platform** is a student-built academic prototype. It is not affiliated with BBMP or any government authority. Complaint records and operational statistics may include demonstration data.
 
-The existing React/Vite application remains the frontend. An Express API and MongoDB/Mongoose backend provide citizen accounts, complaint submission and tracking, role-based officer/admin features, image storage, and an append-only issue event history. The active interface focuses on reporting, assignment, repair evidence and citizen review. Legacy visualizations are excluded from the active routes.
+The React/Vite interface is the frontend. An Express API and MongoDB/Mongoose backend provide citizen accounts, complaint submission and tracking, role-based officer/admin features, image storage, and an append-only issue event history. The active interface focuses on reporting, assignment, repair evidence and citizen review. Legacy visualizations are excluded from the active routes.
 
 ## Requirements
 
@@ -17,7 +31,7 @@ The existing React/Vite application remains the frontend. An Express API and Mon
 ```bash
 npm install
 npm install --prefix server
-Copy-Item server/.env.example server/.env
+cp server/.env.example server/.env # Bash or PowerShell alias
 ```
 
 Edit `server/.env` and set a local MongoDB URI plus two different random JWT secrets (at least 32 characters each). Do not commit `.env` files. The Vite proxy sends `/api` and `/uploads` to port 4000.
