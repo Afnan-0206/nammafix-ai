@@ -70,6 +70,7 @@ export default function ReportIssue({ demo }) {
   const [preview, setPreview] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [photoError, setPhotoError] = useState('')
   const [locating, setLocating] = useState(false)
   const [gpsAccuracy, setGpsAccuracy] = useState(null)
   const [optimizing, setOptimizing] = useState(false)
@@ -94,6 +95,7 @@ export default function ReportIssue({ demo }) {
       if (!response.ok) throw new Error('Sample photo unavailable')
       const blob = await response.blob()
       setFile(new File([blob], 'pothole.webp', { type: 'image/webp' }))
+      setPhotoError('')
       setPhotoSizes({ original: blob.size, uploaded: blob.size })
       setForm({
         title: 'Pothole at the school gate',
@@ -169,9 +171,9 @@ export default function ReportIssue({ demo }) {
     e.target.value = ''
     if (photoInFlight.current) return
     photoInFlight.current = true
-    setError('')
-    setFile(null)
-    setPhotoSizes(null)
+    // A replacement is transactional: keep the last prepared photo until
+    // the new image has passed validation and been processed successfully.
+    setPhotoError('')
     const mime = image.type.toLowerCase()
     const extension = image.name.toLowerCase().split('.').pop()
     const inferredMime = {
@@ -191,12 +193,12 @@ export default function ReportIssue({ demo }) {
       : inferredMime
     const baseName = (image.name || '').replace(/\.[^.]+$/, '') || 'civic-photo'
     if (!supportedMime && !isHeic) {
-      setError('Choose a JPG, PNG, WebP, or HEIC photo.')
+      setPhotoError('Choose a JPG, PNG, WebP, or HEIC photo.')
       photoInFlight.current = false
       return
     }
     if (!image.size || image.size > 12582912) {
-      setError('Choose a photo up to 12 MB.')
+      setPhotoError('Choose a photo up to 12 MB.')
       photoInFlight.current = false
       return
     }
@@ -283,7 +285,7 @@ export default function ReportIssue({ demo }) {
       )
       setPhotoSizes({ original: image.size, uploaded: optimized.size })
     } catch (err) {
-      setError(
+      setPhotoError(
         err.message ||
           'Could not read this photo. Choose a JPG, PNG or WebP image.',
       )
@@ -479,9 +481,20 @@ export default function ReportIssue({ demo }) {
                   type="file"
                   accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
                   className="sr-only"
+                  aria-label={file ? 'Replace report photo' : 'Add report photo'}
+                  aria-describedby="report-photo-help"
                   onChange={choose}
                 />
               </label>
+              <p id="report-photo-help" className="hint">
+                Photos are optional. Choose a safe image without faces or contact details.
+                {file && ' Your current photo stays attached until a replacement is ready.'}
+              </p>
+              {photoError && (
+                <p className="alert" role="alert">
+                  {photoError}{file && ' Your previous photo is still attached.'}
+                </p>
+              )}
               {file && photoSizes && (
                 <p className="hint" role="status">
                   Photo ready · original{' '}
@@ -574,6 +587,7 @@ export default function ReportIssue({ demo }) {
                   onClick={() => {
                     setFile(null)
                     setPhotoSizes(null)
+                    setPhotoError('')
                   }}
                 >
                   Remove photo
