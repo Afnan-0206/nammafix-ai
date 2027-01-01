@@ -23,7 +23,7 @@ The React/Vite interface is the frontend. An Express API and MongoDB/Mongoose ba
 ## Requirements
 
 - Node.js 20 or later and npm
-- MongoDB running locally or a MongoDB Atlas URI
+- MongoDB replica set (single-node local replica set is sufficient), or MongoDB Atlas. Standalone MongoDB is not supported for audited complaint mutations.
 - Cloudinary credentials for persistent image uploads in production; local development stores files under `server/uploads/`
 
 ## Local setup
@@ -34,7 +34,9 @@ npm install --prefix server
 cp server/.env.example server/.env # Bash or PowerShell alias
 ```
 
-Edit `server/.env` and set a local MongoDB URI plus two different random JWT secrets (at least 32 characters each). Do not commit `.env` files. The Vite proxy sends `/api` and `/uploads` to port 4000.
+For a local MongoDB instance, start `mongod --replSet rs0 --bind_ip 127.0.0.1 --dbpath <your-data-directory>` and initialize once from `mongosh` with `rs.initiate()`. Use `mongodb://127.0.0.1:27017/nammafix?replicaSet=rs0`. Atlas already supplies a transaction-capable cluster.
+
+Edit `server/.env` and set a replica-set MongoDB URI plus two different random JWT secrets (at least 32 characters each). Do not commit `.env` files. The Vite proxy sends `/api` and `/uploads` to port 4000.
 
 ```bash
 npm run dev
@@ -106,3 +108,7 @@ docs/            Architecture, data model, API, RBAC, test, deploy and sprint do
 - [Deployment guide](docs/deployment-guide.md)
 - [Sprint plan](docs/sprint-plan.md)
 - [Team contribution template](docs/team-contribution-template.md)
+
+### Audit consistency
+
+Complaint creation, status/assignment, progress and repair evidence changes commit together with their event. A concurrent write based on a stale document version returns HTTP 409: refresh and retry. Attachments are staged before the transaction; on known rollback, only staged evidence is deleted with three cleanup attempts. If a commit outcome is unknown, evidence is retained to avoid deleting a successfully referenced image; an operator must reconcile the request before retrying. Cleanup failures are logged for operator cleanup. The local demo and integration tests run isolated in-memory MongoDB replica sets.
