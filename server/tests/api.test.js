@@ -1,15 +1,18 @@
 import { before, after, test } from 'node:test'
 import assert from 'node:assert/strict'
 import mongoose from 'mongoose'
-import { MongoMemoryServer } from 'mongodb-memory-server'
+import { MongoMemoryReplSet } from 'mongodb-memory-server'
 import bcrypt from 'bcryptjs'
+import fs from 'node:fs/promises'
+import path from 'node:path'
 let mongo, app, User
 const secret = 'test-secret-that-is-long-enough-for-local-suite-2026'
 before(async () => {
   process.env.NODE_ENV = 'test'; process.env.PORT = '4000'; process.env.MONGODB_URI = 'mongodb://127.0.0.1/test'
-  process.env.JWT_ACCESS_SECRET = secret; process.env.JWT_REFRESH_SECRET = `${secret}-refresh`; process.env.CLIENT_ORIGIN = 'http://localhost:5173'
-  mongo = await MongoMemoryServer.create(); await mongoose.connect(mongo.getUri())
+  process.env.JWT_ACCESS_SECRET = secret; process.env.JWT_REFRESH_SECRET = `${secret}-refresh`; process.env.CLIENT_ORIGIN = 'http://localhost:5173'; process.env.CLOUDINARY_CLOUD_NAME=''; process.env.CLOUDINARY_API_KEY=''; process.env.CLOUDINARY_API_SECRET=''
+  mongo = await MongoMemoryReplSet.create({replSet:{count:1}}); await mongoose.connect(mongo.getUri())
   ;({ default: app } = await import('../src/app.js')); User = (await import('../src/models/User.js')).default
+  await Promise.all([User.init(),mongoose.model('Issue').init(),mongoose.model('IssueEvent').init()])
 })
 after(async () => { await mongoose.disconnect(); await mongo?.stop() })
 const agent = async () => { const supertest = (await import('supertest')).default; return supertest.agent(app) }
@@ -88,4 +91,41 @@ test('public report summaries exclude private fields and owners retain access',a
   }
   assert.equal((await client.get('/api/issues/'+id)).body.data.issue.location.address,fields.location)
   assert.equal((await client.post('/api/issues/preview').set('x-csrf-token',token).send({...fields,category:'Invalid'})).status,400)
+})
+
+test('audit write failure rolls back issue state and removes staged evidence', async () => {
+  const citizen = await register('audit-rollback@example.test')
+  const csrf = citizen.response.headers['set-cookie'].find(v=>v.startsWith('nf_csrf=')).split(';')[0].split('=')[1]
+  const issueModel = mongoose.model('Issue'), events = mongoose.model('IssueEvent')
+  const disk = async () => (await fs.readdir(path.resolve('uploads'))).sort()
+  const before = await disk(), count = await issueModel.countDocuments()
+  const original = events.create
+  events.create = async () => { throw new Error('injected event-write failure') }
+  try {
+    const result = await citizen.client.post('/api/issues').set('x-csrf-token',csrf)
+      .field('title','Audit rollback test issue').field('description','This report must not survive a failed audit event.').field('location','Test Road')
+      .attach('images',Buffer.from([0xff,0xd8,0xff,0]),{filename:'before.jpg',contentType:'image/jpeg'})
+    assert.equal(result.status,500)
+    assert.equal(await issueModel.countDocuments(),count)
+    assert.deepEqual(await disk(),before)
+  } finally { events.create=original }
+})
+test('stale concurrent changes allow exactly one state transition and one audit event', async () => {
+  const reporter = await User.findOne({ email:'citizen@example.test' })
+  const model = mongoose.model('Issue'), events = mongoose.model('IssueEvent')
+  const { saveIssueWithEvent } = await import('../src/services/issueService.js')
+  const issue = new model({issueId:'NF-2027-900001',title:'Concurrent audit test',description:'Version guard test with two independently loaded documents',category:'Other',location:{address:'Test Road'},reporter:reporter._id})
+  await saveIssueWithEvent(issue,reporter,'submitted','test',null,'Reported')
+  const [a,b]=await Promise.all([model.findById(issue._id),model.findById(issue._id)])
+  a.status='Verified'; b.status='Verified'
+  const results=await Promise.allSettled([
+    saveIssueWithEvent(a,reporter,'verified','first','Reported','Verified'),
+    saveIssueWithEvent(b,reporter,'verified','second','Reported','Verified'),
+  ])
+  assert.equal(results.filter(r=>r.status==='fulfilled').length,1)
+  const failed=results.find(r=>r.status==='rejected')
+  assert.equal(failed.reason.name,'VersionError')
+  assert.equal((await model.findById(issue._id)).status,'Verified')
+  assert.equal(await events.countDocuments({issue:issue._id,action:'verified'}),1)
+  assert.equal(await events.countDocuments({issue:issue._id}),2)
 })
