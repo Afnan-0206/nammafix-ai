@@ -69,7 +69,7 @@ function Detail({rows, role, change}) {
     <Link className="textlink" to="/dashboard">← City reports</Link>
     {state?.created&&<p role="status" className="notice">Demo report added to your browser. Reference: <b>{report.issueId}</b></p>}
     <div className="row"><p className="hint">Demo · {report.issueId} · {dateText(report.createdAt)}</p><Status value={report.status}/></div>
-    <h1>{report.title}</h1><p>{report.ward}, Bengaluru</p><Progress issue={report}/>
+    <h1>{report.title}</h1><p>{report.ward}, Bengaluru</p><Progress issue={report} prototype/>
     {report.images?.[0]?.url&&<figure><img className="max-h-96 rounded-xl" src={report.images[0].url} alt="Bundled civic issue illustration"/><figcaption className="hint">Sample illustration, not actual evidence.</figcaption></figure>}
     <section className="panel p-5 space-y-3"><h2>Report details</h2><p>{report.description}</p><p><b>Category:</b> {report.category}</p><p><b>Demo department:</b> {report.department}</p></section>
     <section className="panel p-5 space-y-3"><h2>Demo workflow</h2><p className="hint">Current role: {role}. Switch roles from the header to try each stage.</p>
@@ -90,6 +90,7 @@ function WorkQueue({rows,role,setRole}) {
   </main>
 }
 export default function BrowserPrototype() {
+  const location=useLocation()
   const [rows,setRows]=useState(getStoredReports)
   const [role,setRole]=useState('resident')
   const [persisted,setPersisted]=useState(true)
@@ -101,7 +102,7 @@ export default function BrowserPrototype() {
   return <><Header role={role} setRole={setRole}/><div className="shell mt-4"><p className="notice"><b>Interactive prototype.</b> Illustrative reports only. Changes stay in this browser; no backend, government service, or real reporting.</p>{!persisted&&<p role="alert" className="alert mt-3">Browser storage is unavailable. Changes work for this visit but will be lost on refresh.</p>}</div>
   <div className="content"><Routes>
     <Route path="/" element={<Home rows={sorted}/>}/>
-    <Route path="/dashboard" element={<main className="shell"><Reports sample items={sorted}/></main>}/>
+    <Route path="/dashboard" element={<main className="shell"><Reports key={location.search} sample items={sorted}/></main>}/>
     <Route path="/my-reports" element={<main className="shell"><Reports mine sample items={sorted.filter(r=>r.createdByDemo)}/></main>}/>
     <Route path="/report" element={<NewReport rows={rows} onCreate={onCreate} setRole={setRole}/>}/>
     <Route path="/issues/:issueId" element={<Detail rows={rows} role={role} change={change}/>}/>
