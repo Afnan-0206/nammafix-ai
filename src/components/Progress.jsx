@@ -13,7 +13,7 @@ const updates = {
   'Citizen Confirmation': 'The resident confirmed the repair. This report is closed.',
 }
 
-export default function Progress({ issue }) {
+export default function Progress({ issue, prototype = false }) {
   const [copied, setCopied] = useState('')
   const reopened = issue.status === 'Reopened'
   const current = reopened ? 3 : stages.indexOf(issue.status)
@@ -43,7 +43,7 @@ export default function Progress({ issue }) {
           )
         })}
       </ol>
-      <p role="status">{updates[issue.status]}</p>
+      <p role="status">{prototype && issue.status === 'In Progress' ? 'The demo officer can record a sample repair note.' : updates[issue.status]}</p>
       <div className="flex flex-wrap gap-5 mt-3 items-center print:hidden">
         <button className="textlink" onClick={copy}>
           <Copy size={15} />
