@@ -1,0 +1,23 @@
+name: Complaint audit tests
+on:
+  pull_request:
+    paths:
+      - 'server/**'
+      - '.github/workflows/complaint-audit-tests.yml'
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MONGOMS_VERSION: '7.0.14'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci --prefix server --ignore-scripts
+      - run: npm test --prefix server
