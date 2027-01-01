@@ -1,5 +1,5 @@
 // Loopback-only rehearsal server. Never import this entry point from the normal API.
-import { MongoMemoryServer } from 'mongodb-memory-server'
+import { MongoMemoryReplSet } from 'mongodb-memory-server'
 import mongoose from 'mongoose'
 import express from 'express'
 import bcrypt from 'bcryptjs'
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { samples } from '../../../src/data/samples.js'
 import User from '../models/User.js'
 import Issue, { DEPARTMENTS } from '../models/Issue.js'
-import { recordEvent } from '../services/issueService.js'
+import { saveIssueWithEvent } from '../services/issueService.js'
 import { triageIssue } from '../services/triageService.js'
 
 const checking = process.argv.includes('--check')
@@ -19,7 +19,7 @@ const port = checking ? 4189 : 4178
 const host = '127.0.0.1:' + port
 const dist = fileURLToPath(new URL('../../../dist/', import.meta.url))
 const secret = () => randomBytes(32).toString('hex')
-const mongo = await MongoMemoryServer.create()
+const mongo = await MongoMemoryReplSet.create({replSet:{count:1}})
 process.chdir(mkdtempSync(join(tmpdir(), 'nammafix-demo-')))
 Object.assign(process.env, {
   NODE_ENV: 'development',
@@ -47,13 +47,13 @@ const [citizen, admin, officer] = await User.create(
   })),
 )
 for (const sample of samples) {
-  const issue = await Issue.create({
+  const issue = new Issue({
     ...sample,
     ...triageIssue(sample),
     reporter: citizen._id,
     assignedOfficer: ['Assigned', 'In Progress'].includes(sample.status) ? officer._id : undefined,
   })
-  await recordEvent(issue, admin, 'sample', 'Example report for this session', null, issue.status)
+  await saveIssueWithEvent(issue, admin, 'sample', 'Example report for this session', null, issue.status)
 }
 const demo = express()
 demo.use((req, res, next) => {

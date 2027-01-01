@@ -7,7 +7,7 @@ import { ok, fail } from '../utils/apiResponse.js'
 import { generateIssueId } from '../utils/generateIssueId.js'
 import { findDuplicates } from '../services/duplicateDetection.js'
 import { triageIssue } from '../services/triageService.js'
-import { assertTransition, recordEvent } from '../services/issueService.js'
+import { assertTransition, saveIssueWithEvent } from '../services/issueService.js'
 import { persistFiles } from '../middleware/upload.js'
 
 const CATEGORIES = ['Pothole / Road Damage','Garbage / Waste','Broken Streetlight','Water Leakage','Drainage Issue','Public Infrastructure Damage','Other']
@@ -33,13 +33,14 @@ export async function list(req, res) {
 }
 export async function create(req, res) {
   const data = createSchema.parse(req.body)
-  const images = await persistFiles(req.files)
   const coords = data.latitude != null && data.longitude != null ? [data.longitude, data.latitude] : undefined
   const location = { address: data.location, latitude: data.latitude, longitude: data.longitude, ...(coords ? { coordinates: coords, geo: { type: 'Point', coordinates: coords } } : {}) }
-  const triage = triageIssue({ ...data, images })
+  const triage = triageIssue({ ...data, images: req.files || [] })
   const matches = await findDuplicates({ ...data, location, category: data.category || triage.category })
-  const issue = await Issue.create({ ...triage, issueId: await generateIssueId(), title: data.title, description: data.description, category: data.category || triage.category, ward: data.ward, zone: data.zone, location, images, reporter: req.user._id, possibleDuplicates: matches.map((match) => match._id) })
-  await recordEvent(issue, req.user, 'submitted', 'Complaint submitted', null, 'Reported')
+  const issueId = await generateIssueId()
+  const images = await persistFiles(req.files)
+  const issue = new Issue({ ...triage, issueId, title: data.title, description: data.description, category: data.category || triage.category, ward: data.ward, zone: data.zone, location, images, reporter: req.user._id, possibleDuplicates: matches.map((match) => match._id) })
+  await saveIssueWithEvent(issue, req.user, 'submitted', 'Complaint submitted', null, 'Reported', images)
   await issue.populate('possibleDuplicates', 'issueId title category status ward')
   return ok(res, { issue, possibleDuplicates: issue.possibleDuplicates }, 'Complaint created successfully', 201)
 }
@@ -68,7 +69,7 @@ export async function verify(req, res) {
   const issue = await Issue.findOne({ issueId: req.params.id }); if (!issue) return fail(res, 404, 'Complaint not found')
   if (req.user.role === 'officer' && !officerCanManage(issue, req.user)) return fail(res, 403, 'Complaint is outside your assignment')
   if (req.user.role === 'citizen' && issue.reporter.toString() !== req.user.id) return fail(res, 403, 'Only the complaint owner may change this complaint')
-  assertTransition(issue.status, 'Verified', req.user); const before = issue.status; issue.status = 'Verified'; await issue.save(); await recordEvent(issue, req.user, 'verified', req.body.message || 'Complaint verified', before, issue.status); return ok(res, { issue })
+  assertTransition(issue.status, 'Verified', req.user); const before = issue.status; issue.status = 'Verified'; await saveIssueWithEvent(issue, req.user, 'verified', req.body.message || 'Complaint verified', before, issue.status); return ok(res, { issue })
 }
 export async function setStatus(req, res) {
   const { status, message } = z.object({ status: z.enum(['Verified', 'Assigned', 'In Progress', 'Resolved', 'Citizen Confirmation', 'Reopened']), message: z.string().max(2000).optional() }).parse(req.body)
@@ -81,7 +82,7 @@ export async function setStatus(req, res) {
   if (status === 'Resolved') return fail(res, 400, 'Use the resolution endpoint and include resolution evidence')
   if (status === 'Citizen Confirmation') { if (req.user.role !== 'citizen' || issue.status !== 'Resolved') return fail(res, 403, 'Only the reporting citizen may confirm a resolved complaint'); issue.citizenConfirmation = { confirmedAt: new Date(), message } }
   if (status === 'Reopened') { if (req.user.role !== 'citizen' || issue.status !== 'Resolved' || !message?.trim()) return fail(res, 400, 'Only the reporting citizen can reopen a resolved complaint with an explanation'); issue.citizenConfirmation = { ...issue.citizenConfirmation?.toObject?.(), reopenedAt: new Date(), message } }
-  const before = issue.status; issue.status = status; await issue.save(); await recordEvent(issue, req.user, status === 'Reopened' ? 'reopened' : status === 'Citizen Confirmation' ? 'confirmed-resolution' : 'status-changed', message || `Status changed to ${status}`, before, status); return ok(res, { issue })
+  const before = issue.status; issue.status = status; await saveIssueWithEvent(issue, req.user, status === 'Reopened' ? 'reopened' : status === 'Citizen Confirmation' ? 'confirmed-resolution' : 'status-changed', message || `Status changed to ${status}`, before, status); return ok(res, { issue })
 }
 export async function confirmResolution(req, res) { req.body = { ...req.body, status: 'Citizen Confirmation' }; return setStatus(req, res) }
 export async function reopenIssue(req, res) { req.body = { ...req.body, status: 'Reopened' }; return setStatus(req, res) }
@@ -93,7 +94,7 @@ export async function update(req, res) {
   if (!allowed.message && !overriding && !req.files?.length) return fail(res,400,'Add a progress note, attachment, or triage override')
   if (allowed.department && !DEPARTMENTS.includes(allowed.department)) return fail(res,400,'Invalid department')
   if (overriding) { for(const key of ['category','department','severity','priorityScore']) if(allowed[key]!==undefined) issue[key]=allowed[key]; issue.triage={...issue.triage?.toObject?.(),source:'officer-review',version:'1.0.0',classifiedAt:new Date(),explanation:`Recommendation reviewed and adjusted by ${req.user.role}. ${allowed.message||''}`.trim()} }
-  await issue.save(); const attachments = await persistFiles(req.files); const message=allowed.message|| (overriding?'Officer reviewed assisted triage':'Progress attachment added'); const event=await recordEvent(issue, req.user, overriding?'triage-overridden':'progress-update', message, issue.status, issue.status, attachments); return ok(res, { issue, event }, overriding?'Triage recommendation updated':'Progress update recorded', 201)
+  const attachments = await persistFiles(req.files); const message=allowed.message|| (overriding?'Officer reviewed assisted triage':'Progress attachment added'); const event=await saveIssueWithEvent(issue, req.user, overriding?'triage-overridden':'progress-update', message, issue.status, issue.status, attachments); return ok(res, { issue, event }, overriding?'Triage recommendation updated':'Progress update recorded', 201)
 }
 export async function resolve(req, res) {
   const parsed = z.object({ description: z.string().trim().min(10).max(2000) }).parse(req.body)
@@ -103,8 +104,8 @@ export async function resolve(req, res) {
   if (!req.files?.length) return fail(res, 400, 'A resolution photograph is required')
   assertTransition(issue.status, 'Resolved', req.user)
   const attachments = await persistFiles(req.files), before = issue.status
-  issue.resolution = { description: parsed.description, beforeImage: issue.images[0], afterImage: attachments[0], resolvedAt: new Date(), resolvedBy: req.user._id }; issue.status = 'Resolved'; await issue.save()
-  await recordEvent(issue, req.user, 'resolved', parsed.description, before, 'Resolved', attachments); return ok(res, { issue }, 'Resolution submitted')
+  issue.resolution = { description: parsed.description, beforeImage: issue.images[0], afterImage: attachments[0], resolvedAt: new Date(), resolvedBy: req.user._id }; issue.status = 'Resolved'
+  await saveIssueWithEvent(issue, req.user, 'resolved', parsed.description, before, 'Resolved', attachments); return ok(res, { issue }, 'Resolution submitted')
 }
 export async function officerDashboard(req, res) {
   const match = { isDemoData: false, ...(req.user.role === 'officer' ? { $or: [{ assignedOfficer: req.user._id }, { department: req.user.department, ...(req.user.ward ? { ward: req.user.ward } : {}) }] } : {}) }
@@ -126,7 +127,7 @@ export async function officerIssues(req, res) {
 export async function adminUsers(req, res) { const filter = {}; if (['citizen','officer','admin'].includes(req.query.role)) filter.role = req.query.role; if (req.query.q) { const safe = String(req.query.q).slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); filter.$or = [{ name: new RegExp(safe, 'i') }, { email: new RegExp(safe, 'i') }] }; const users = await User.find(filter).sort({ createdAt: -1 }).limit(100); return ok(res, { items: users }) }
 export async function createOfficer(req, res) { const input = z.object({ name: z.string().trim().min(2).max(100), email: z.string().email(), password: z.string().min(10).max(128), department: z.string(), ward: z.string().optional(), zone: z.string().optional() }).parse(req.body); if (!DEPARTMENTS.includes(input.department)) return fail(res, 400, 'Invalid department'); const bcrypt = await import('bcryptjs'); const user = await User.create({ ...input, email: input.email.toLowerCase(), role: 'officer', passwordHash: await bcrypt.default.hash(input.password, 12) }); return ok(res, { user }, 'Officer account created', 201) }
 export async function updateUser(req, res) { const input = z.object({ isActive: z.boolean().optional(), department: z.string().optional(), ward: z.string().optional(), zone: z.string().optional() }).strict().parse(req.body); const target = await User.findById(req.params.id); if (!target || target.role === 'admin' || input.isActive === false && target._id.equals(req.user._id)) return fail(res, 404, 'User not found'); if (input.department && !DEPARTMENTS.includes(input.department)) return fail(res, 400, 'Invalid department'); const user = await User.findByIdAndUpdate(req.params.id, { $set: input }, { new: true, runValidators: true }); return ok(res, { user }) }
-export async function assignIssue(req, res) { const { officerId } = z.object({ officerId: z.string().regex(/^[a-f\d]{24}$/i) }).parse(req.body); const [issue, officer] = await Promise.all([Issue.findOne({ issueId: req.params.id }), User.findOne({ _id: officerId, role: 'officer', isActive: true })]); if (!issue || !officer) return fail(res, 404, 'Complaint or active officer not found'); if (!['Verified','Assigned'].includes(issue.status)) return fail(res, 409, 'Verify the complaint before assigning an officer'); const previous = issue.status; issue.assignedOfficer = officer._id; if (issue.status === 'Verified') issue.status = 'Assigned'; await issue.save(); await recordEvent(issue, req.user, 'officer-assigned', `Assigned to ${officer.name}`, previous, issue.status); return ok(res, { issue }) }
+export async function assignIssue(req, res) { const { officerId } = z.object({ officerId: z.string().regex(/^[a-f\d]{24}$/i) }).parse(req.body); const [issue, officer] = await Promise.all([Issue.findOne({ issueId: req.params.id }), User.findOne({ _id: officerId, role: 'officer', isActive: true })]); if (!issue || !officer) return fail(res, 404, 'Complaint or active officer not found'); if (!['Verified','Assigned'].includes(issue.status)) return fail(res, 409, 'Verify the complaint before assigning an officer'); const previous = issue.status; issue.assignedOfficer = officer._id; if (issue.status === 'Verified') issue.status = 'Assigned'; await saveIssueWithEvent(issue, req.user, 'officer-assigned', `Assigned to ${officer.name}`, previous, issue.status); return ok(res, { issue }) }
 export async function adminDashboard(_req, res) {
   const activeIssues = { isDemoData: false }
   const [users, statusCounts, categoryCounts, wardCounts, departmentCounts, total, overdue, resolved, duration, priority] = await Promise.all([

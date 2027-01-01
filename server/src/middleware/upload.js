@@ -19,8 +19,9 @@ function validateImageSignature(file) {
 export async function persistFiles(files = []) {
   if (files.length && process.env.NODE_ENV === 'production' && !cloudinaryEnabled) throw new Error('Cloudinary must be configured for production image uploads')
   const result = []
+  files.forEach(validateImageSignature)
+  try {
   for (const file of files) {
-    validateImageSignature(file)
     if (cloudinaryEnabled) {
       const uploaded = await new Promise((resolve, reject) => { const stream = cloudinary.uploader.upload_stream({ resource_type: 'image', folder: 'nammafix/issues' }, (error, value) => error ? reject(error) : resolve(value)); stream.end(file.buffer) })
       result.push({ url: uploaded.secure_url, publicId: uploaded.public_id, mimeType: file.mimetype, bytes: file.size })
@@ -30,4 +31,26 @@ export async function persistFiles(files = []) {
     }
   }
   return result
+  } catch (error) {
+    await cleanupFiles(result)
+    throw error
+  }
+}
+export async function cleanupFiles(attachments = []) {
+  for (const item of attachments) {
+    let lastError
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        if (item.publicId && cloudinaryEnabled) {
+          const result = await cloudinary.uploader.destroy(item.publicId, { resource_type: 'image' })
+          if (!['ok','not found'].includes(result.result)) throw new Error('Cloud image cleanup failed')
+        } else if (/^\/uploads\/[a-f0-9-]+\.(?:jpg|png|webp)$/i.test(item.url || '')) {
+          await fs.promises.rm(path.join(uploadDir, path.basename(item.url)), { force: true })
+        }
+        lastError = null
+        break
+      } catch (error) { lastError = error }
+    }
+    if (lastError) console.error('Evidence cleanup failed after three retries; manual cleanup required', item.publicId || item.url)
+  }
 }
